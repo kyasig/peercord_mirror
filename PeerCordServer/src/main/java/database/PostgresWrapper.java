@@ -1,0 +1,376 @@
+package database;
+
+import com.google.gson.Gson;
+import data.GlobalConstants;
+import database.data.Account;
+import database.data.Message;
+import database.data.SecuredToken;
+import database.data.User;
+import exception.ServerException;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HexFormat;
+import java.util.List;
+
+
+public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
+
+    // todo: store database info in config
+    public static final String DATABASED_URL = "no, you";
+    public static final String DATABASED_USER = "may not log";
+    public static final String DATABASED_PASSWORD = "into my Norwegian database without asking me";
+
+
+    private static PostgresWrapper postgresWrapper;
+    static {postgresWrapper = null;}
+
+    public static PostgresWrapper getInstance() throws ServerException {
+        try {
+            if (postgresWrapper == null || postgresWrapper.getDatabaseConnection() == null || postgresWrapper.getDatabaseConnection().isClosed()){
+                postgresWrapper = new PostgresWrapper();
+                postgresWrapper.init();
+            }
+            return postgresWrapper;
+        } catch (SQLException e) {
+            throw new ServerException("Failed to check database connection status", e);
+        }
+    }
+
+    private Connection dbCon;
+
+    public PostgresWrapper() {
+        dbCon = null;
+    }
+
+    @Override
+    public void init() throws ServerException {
+        try {
+            dbCon = connect();
+        } catch (SQLException e) {
+            throw new ServerException("Failed to contact database", e);
+        }
+    }
+
+    public static Connection connect() throws SQLException {
+        System.out.println("Opening database connection");
+        return DriverManager.getConnection(DATABASED_URL, DATABASED_USER, DATABASED_PASSWORD);
+    }
+
+    @Override
+    public void close() throws ServerException {
+        try {
+            System.out.println("Closing database connection");
+            dbCon.close();
+        } catch (SQLException e) {
+            throw new ServerException("Failed to close database connection", e);
+        }
+    }
+
+    public Account packageAccountCredentials(ResultSet resultSet) throws SQLException {
+        String uuid = resultSet.getString("uuid");
+        String email = resultSet.getString("email");
+        byte[] hash = resultSet.getBytes("hash");
+        int iterations = resultSet.getInt("iterations");
+        byte[] salt = resultSet.getBytes("salt");
+        int algo = resultSet.getInt("algo");
+        boolean change_password = resultSet.getBoolean("change_password");
+
+        return new Account(uuid, email, hash, iterations, salt, algo, change_password, null, null, null);
+    }
+
+    @Override
+    public Account getAccountCredentialsByEmail(String email) throws ServerException {
+
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid, email, hash, iterations, salt, algo, change_password FROM accounts WHERE email = ? LIMIT 1");
+            stmt.setString(1, email);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // emails are unique
+            if (resultSet.next()) {
+                return packageAccountCredentials(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public Account getAccountCredentialsByUsername(String username) throws ServerException {
+        try {
+            String uuid = getUserUUIDByUsername(username);
+            if (uuid == null) return null;
+
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid, email, hash, iterations, salt, algo, change_password FROM accounts WHERE uuid = ?::uuid LIMIT 1");
+            stmt.setString(1, uuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // usernames are unique
+            if (resultSet.next()) {
+                return packageAccountCredentials(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public String getUserUUIDByUsername(String username) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid FROM users WHERE username = ? LIMIT 1");
+            stmt.setString(1, username);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // emails are unique
+            if (resultSet.next()) {
+                return resultSet.getString("uuid");
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    private User parseFullUserFromResult(ResultSet resultSet) throws SQLException {
+        return new User(
+                resultSet.getString("uuid"),
+                resultSet.getString("username"),
+                resultSet.getString("icon"),
+                resultSet.getString("about"),
+                resultSet.getTimestamp("timestamp").toInstant()
+                );
+    }
+
+    @Override
+    public User getUserByUsername(String username) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM users WHERE username = ? LIMIT 1");
+            stmt.setString(1, username);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // usernames are unique
+            if (resultSet.next()) {
+                return parseFullUserFromResult(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public User getUserByUUID(String uuid) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM users WHERE uuid = ?::uuid LIMIT 1");
+            stmt.setString(1, uuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // usernames are unique
+            if (resultSet.next()) {
+                return parseFullUserFromResult(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    private Message parseFullMessageFromResult(ResultSet resultSet) throws SQLException {
+        return new Message(
+                resultSet.getString("uuid"),
+                resultSet.getString("channel"),
+                resultSet.getString("room"),
+                resultSet.getString("author"),
+                resultSet.getBytes("content"),
+                resultSet.getInt("encryption"),
+                resultSet.getTimestamp("timestamp").toInstant()
+        );
+    }
+
+    private List<Message> parseAllFullMessagesFromResult(ResultSet resultSet) throws SQLException {
+        List<Message> messages = new ArrayList<>();
+        while (resultSet.next()) messages.add(parseFullMessageFromResult(resultSet));
+        return messages;
+    }
+
+    @Override
+    public List<Message> getRecentMessagesInChannel(String room_uuid, String channel_uuid, int limit) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM messages WHERE room = ?::uuid AND channel = ?::uuid ORDER BY timestamp DESC LIMIT ?;");
+            stmt.setString(1, room_uuid);
+            stmt.setString(2, channel_uuid);
+            stmt.setInt(3, limit);
+
+            ResultSet resultSet = stmt.executeQuery();
+            List<Message> messages = parseAllFullMessagesFromResult(resultSet);
+            Collections.reverse(messages);
+            return messages;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public List<Message> getMessagesInChannelAroundTimestamp(String room_uuid, String channel_uuid, long timestamp, int limit, boolean before) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM messages WHERE room = ?::uuid AND channel = ?::uuid AND timestamp " + (before ? "<=" : ">") + " to_timestamp(?) ORDER BY timestamp ASC LIMIT ?;");
+            stmt.setString(1, room_uuid);
+            stmt.setString(2, channel_uuid);
+            stmt.setLong(3, timestamp);
+            stmt.setInt(4, limit);
+
+            ResultSet resultSet = stmt.executeQuery();
+            return parseAllFullMessagesFromResult(resultSet);
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean addToken(SecuredToken securedToken, String accountUuid) throws ServerException {
+
+        // UPDATE accounts INSERT tokens = ARRAY[row(now(), '\xDEADBEEF')::token] WHERE uuid = 'e2e2c7e6-62fe-498c-bca0-318944a45e07';
+        // UPDATE accounts SET tokens[2] = row(now(), '\xDEADBEEF')::token WHERE uuid = 'e2e2c7e6-62fe-498c-bca0-318944a45e07';
+        // UPDATE accounts SET tokens[array_length(tokens, 1) + 1] = row(now(), '\xDEADBEEEEEEF')::token WHERE uuid = 'e2e2c7e6-62fe-498c-bca0-318944a45e07';
+        // UPDATE accounts SET tokens = array_append(tokens, row(now(), '\xDEEAADBEEEEF')::token) WHERE uuid = 'e2e2c7e6-62fe-498c-bca0-318944a45e07'; UPDATE accounts SET tokens = array_remove(tokens, tokens[1]) WHERE uuid = 'e2e2c7e6-62fe-498c-bca0-318944a45e07' AND array_length(tokens, 1) > 100;
+
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("UPDATE accounts SET tokens = array_append(tokens, row(?, ?)::token) WHERE uuid = ?::uuid; " +
+                    "UPDATE accounts SET tokens = array_remove(tokens, tokens[1]) WHERE uuid = ?::uuid AND array_length(tokens, 1) > ?;");
+            stmt.setTimestamp(1, Timestamp.from(securedToken.created()));
+            stmt.setBytes(2, securedToken.checksum());
+            stmt.setString(3, accountUuid);
+            stmt.setString(4, accountUuid);
+            stmt.setInt(5, GlobalConstants.MAX_TOKENS_TO_ACCOUNT);
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean addAccount(Account account) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO ACCOUNTS (uuid, email, hash, iterations, salt, algo, change_password, rooms, friends, tokens)" +
+                    "VALUES (?::uuid, ?, ?, ?, ?, ?, FALSE, array[]::uuid[], array[]::uuid[], array[]::token[])");
+            stmt.setString(1, account.uuid());
+            stmt.setString(2, account.email());
+            stmt.setBytes(3, account.hash());
+            stmt.setInt(4, account.iterations());
+            stmt.setBytes(5, account.salt());
+            stmt.setInt(6, account.algo());
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean addUser(User user) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO users (uuid, username, icon, about, timestamp)" +
+                    "VALUES (?::uuid, ?, ?, ?, ?)");
+            stmt.setString(1, user.uuid());
+            stmt.setString(2, user.username());
+            stmt.setString(3, user.icon());
+            stmt.setString(4, user.about());
+            stmt.setTimestamp(5, Timestamp.from(user.timestamp()));
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean addMessage(Message message) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO MESSAGES (uuid, channel, room, author, content, encryption, timestamp) VALUES " +
+                    "(?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?);");
+            stmt.setString(1, message.uuid());
+            stmt.setString(2, message.channel());
+            stmt.setString(3, message.room());
+            stmt.setString(4, message.author());
+            stmt.setBytes(5, message.content());
+            stmt.setInt(6, message.encryption());
+            stmt.setTimestamp(7, Timestamp.from(message.timestamp()));
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+
+    }
+
+    public record SqlToken(String created, String checksum) {
+    }
+    private SecuredToken[] packageSecuredTokens(String tokenJson) throws SQLException {
+        // todo: the levels of jank in this method are too damn high
+        Gson gson = new Gson();
+        SqlToken[] sqlTokens = gson.fromJson(tokenJson, SqlToken[][].class)[0];
+
+
+        List<SecuredToken> securedTokens = new ArrayList<>();
+        for (SqlToken token : sqlTokens) {
+            securedTokens.add(
+                    new SecuredToken(
+                            Timestamp.valueOf(token.created().replace("T", " ")).toInstant(),
+                            HexFormat.of().parseHex(token.checksum().substring(2))
+                    )
+            );
+        }
+        return securedTokens.toArray(SecuredToken[]::new);
+
+    }
+
+    @Override
+    public Account getAccountTokensByUUID(String uuid) throws ServerException {
+        // SELECT uuid, hash, json_agg(tokens)  FROM accounts WHERE uuid = 'e2e2c7e6-62fe-498c-bca0-318944a45e07' GROUP BY uuid LIMIT 1;
+        try {
+            // todo: ensure that token list properly rotates at max capacity
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid, hash, json_agg(tokens) FROM accounts WHERE uuid = ?::uuid GROUP BY uuid LIMIT 1");
+            stmt.setString(1, uuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // uuids are unique
+            if (resultSet.next()) {
+                return new Account(
+                        resultSet.getString("uuid"),
+                        null,
+                        resultSet.getBytes("hash"),
+                        0,
+                        null,
+                        0,
+                        false,
+                        null,
+                        null,
+                        packageSecuredTokens(resultSet.getString("json_agg"))
+                        );
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public Account getAccountByUUID(String uuid) throws ServerException {
+        return null;
+    }
+
+    public Connection getDatabaseConnection() {
+        return dbCon;
+    }
+}
