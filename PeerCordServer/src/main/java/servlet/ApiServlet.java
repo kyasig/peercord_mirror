@@ -4,6 +4,9 @@ import api.data.response.ErrorResponse;
 import api.data.response.Status;
 import com.google.gson.Gson;
 import endpoints.Endpoint;
+import endpoints.auth.v1.LoginEndpoint;
+import endpoints.auth.v1.RegisterEndpoint;
+import endpoints.v1.UserEndpoint;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletOutputStream;
@@ -26,6 +29,9 @@ public class ApiServlet extends HttpServlet {
         endpointMap = new HashMap<>();
         String apiV1Path = "/api/v1/";
         String apiAuthV1Path = "/api/auth/v1/";
+        endpointMap.put(apiAuthV1Path + "login", new LoginEndpoint());
+        endpointMap.put(apiAuthV1Path + "register", new RegisterEndpoint());
+        endpointMap.put(apiV1Path + "user", new UserEndpoint());
 
     }
 
