@@ -1,0 +1,54 @@
+package endpoints;
+
+import api.data.response.ErrorResponse;
+import api.data.response.Status;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+public class EndpointUtil {
+    /**
+     * For when you need to be vague to the user but also need to tell them something went wrong on our end
+     */
+    public static void respondInternalError(HttpServletResponse resp) throws IOException {
+        resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        resp.getOutputStream().print(
+                new ErrorResponse(Status.FAILURE, "There was a problem processing your request, please try again later").toString());
+    }
+
+    /**
+     * For when the request is not in the correct format
+     */
+    public static void respondMalformedRequest(HttpServletResponse resp) throws IOException {
+        resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        resp.getOutputStream().print(
+                new ErrorResponse(Status.FAILURE, "Application (client) error").toString());
+    }
+
+    /**
+     * For methods that aren't used by an endpoint
+     */
+    public static void respondUnsupportedMethod(HttpServletResponse resp) throws IOException {
+        resp.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        resp.getOutputStream().print(
+                new ErrorResponse(Status.FAILURE, "Unsupported").toString());
+    }
+
+    /**
+     * For methods that aren't used by an endpoint
+     */
+    public static void respondInvalidToken(HttpServletResponse resp) throws IOException {
+        resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        resp.getOutputStream().print(
+                new ErrorResponse(Status.FAILURE, "Your session is not valid, you need to log in again").toString());
+    }
+
+    /**
+     * For methods that aren't used by an endpoint
+     */
+    public static String getFullRequestData(HttpServletRequest req) throws IOException {
+        return new String(req.getInputStream().readAllBytes());
+    }
+
+}
