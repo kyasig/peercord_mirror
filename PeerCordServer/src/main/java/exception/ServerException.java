@@ -1,7 +1,7 @@
 package exception;
 
 /**
- * For when shit goes wrong, and you don't want to tell the user about it
+ * For when things go wrong, and you don't want to tell the user about it
  */
 public class ServerException extends Exception {
     public ServerException(String message) {
