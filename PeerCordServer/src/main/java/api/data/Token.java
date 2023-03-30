@@ -60,7 +60,6 @@ public record Token(String accountUUID, Instant timestamp, String tokenUUID) {
      * @throws ServerException if things go wrong
      */
     public SecuredToken generateSecuredToken(byte[] passwordHash) throws ServerException {
-        // todo: idk if I finished this
         try {
             MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
 
