@@ -17,6 +17,8 @@ import java.util.UUID;
 
 import static api.AuthenticationUtil.*;
 import static api.AuthenticationVersions.PASSWORD_STORAGE_VERSION_1;
+import static data.ServerConfig.config;
+import static data.ServerConfig.load;
 import static database.PostgresWrapper.connect;
 
 public class Debug {
@@ -203,7 +205,7 @@ public class Debug {
             DatabaseWrapper db = DatabaseWrapperFactory.getDatabaseWrapper();
 
             byte[] salt = AuthenticationUtil.generateSecureSalt(PASSWORD_STORAGE_VERSION_1);
-            byte[] passwordHash = hashPassword(password, salt, PEPPER, PASSWORD_STORAGE_VERSION_1, 1024);
+            byte[] passwordHash = hashPassword(password, salt, config.getPepper(), PASSWORD_STORAGE_VERSION_1, 1024);
 
             User user = new User(
                     UUID.randomUUID().toString(),
@@ -245,11 +247,11 @@ public class Debug {
     }
 
     public static void main(String[] args) throws Throwable {
-
-//        prepareCleanDebuggingEnvironment();
-//        createTestUser("billy", "billy@iwillskullfuckthomasjefferson.com", "very-s3cure");
-//        createTestUser("bob", "bob@iwillskullfuckthomasjefferson.com", "very-s3cure");
-//        createTestUser("joe", "joe@iwillskullfuckthomasjefferson.com", "very-s3cure");
+        load();
+        prepareCleanDebuggingEnvironment();
+        createTestUser("billy", "billy@iwillskullfuckthomasjefferson.com", "very-s3cure");
+        createTestUser("bob", "bob@iwillskullfuckthomasjefferson.com", "very-s3cure");
+        createTestUser("joe", "joe@iwillskullfuckthomasjefferson.com", "very-s3cure");
 
 
         Connection c = connect();

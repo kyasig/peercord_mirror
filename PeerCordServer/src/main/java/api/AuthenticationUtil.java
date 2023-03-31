@@ -12,11 +12,9 @@ import java.util.Arrays;
 import java.util.Base64;
 
 import static api.AuthenticationVersions.PASSWORD_STORAGE_VERSION_1;
+import static data.ServerConfig.config;
 
 public class AuthenticationUtil {
-    // todo: move pepper to config
-    public static final byte[] PEPPER = {88, 41, 106, -99, 58, 17, -25, -52, 94, -51, 89, -86, 52, -124, 38, -121, 63, -41, -54, -57, 52, 113, 13, 77, -35, -93, -34, -114, 125, -122, -35, 107, -11, -57, -27, 94, -95, -66, -64, -119, -15, -23, -28, -9, 42, 1, -11, 55, -36, 15, -96, 62, 114, -88, 19, 31, -46, 85, 53, 126, 62, -97, 29, 59};
-
     public static final int AUTH_V1_PASSWORD_ITERATIONS = 1024;
     /**
      * Helper function to parse a basic Authorization header
@@ -76,7 +74,7 @@ public class AuthenticationUtil {
 
                 // ensure arguments match the spec
                 if (salt.length != 64) throw new NonConformingPasswordStorage("The V1 password storage specification requires a 64-byte salt, the given salt did not match this");
-                if (PEPPER.length != 64) throw new NonConformingPasswordStorage("The V1 password storage specification requires a 64-byte pepper, the given pepper doesn't match this");
+                if (config.getPepper().length != 64) throw new NonConformingPasswordStorage("The V1 password storage specification requires a 64-byte pepper, the given pepper doesn't match this");
 
                 // attempt to get algo
                 MessageDigest messageDigest;

@@ -14,13 +14,10 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
 
+import static data.ServerConfig.config;
+
 
 public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
-
-    // todo: store database info in config
-    public static final String DATABASED_URL = "no, you";
-    public static final String DATABASED_USER = "may not log";
-    public static final String DATABASED_PASSWORD = "into my Norwegian database without asking me";
 
 
     private static PostgresWrapper postgresWrapper;
@@ -55,7 +52,7 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
 
     public static Connection connect() throws SQLException {
         System.out.println("Opening database connection");
-        return DriverManager.getConnection(DATABASED_URL, DATABASED_USER, DATABASED_PASSWORD);
+        return DriverManager.getConnection(config.getDatabaseUrl(), config.getDatabaseUser(), config.getDatabasePassword());
     }
 
     @Override

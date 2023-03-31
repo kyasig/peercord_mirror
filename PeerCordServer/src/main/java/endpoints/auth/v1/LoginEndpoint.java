@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static data.ServerConfig.config;
 import static endpoints.EndpointUtil.respondInternalError;
 
 public class LoginEndpoint implements Endpoint {
@@ -58,7 +59,7 @@ public class LoginEndpoint implements Endpoint {
             boolean valid = false;
             if (account != null) {
                 System.out.println("checking password");
-                valid = AuthenticationUtil.checkPassword(account.hash(), authPair[1], account.salt(), AuthenticationUtil.PEPPER, account.algo(), account.iterations());
+                valid = AuthenticationUtil.checkPassword(account.hash(), authPair[1], account.salt(), config.getPepper(), account.algo(), account.iterations());
 
             }
             if (!valid) {
