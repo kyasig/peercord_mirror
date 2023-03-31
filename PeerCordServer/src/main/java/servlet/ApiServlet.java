@@ -7,6 +7,7 @@ import endpoints.Endpoint;
 import endpoints.auth.v1.LoginEndpoint;
 import endpoints.auth.v1.RegisterEndpoint;
 import endpoints.v1.UserEndpoint;
+import endpoints.v1.room.text_channel.MessageEndpoint;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletOutputStream;
@@ -33,6 +34,7 @@ public class ApiServlet extends HttpServlet {
         endpointMap.put(apiAuthV1Path + "register", new RegisterEndpoint());
         endpointMap.put(apiV1Path + "user", new UserEndpoint());
 
+        endpointMap.put(apiV1Path + "room/text_channel/message", new MessageEndpoint());
     }
 
     @Override
