@@ -1,11 +1,17 @@
 package endpoints;
 
+import api.data.Token;
 import api.data.response.ErrorResponse;
 import api.data.response.Status;
+import database.DatabaseWrapper;
+import database.data.Account;
+import database.data.SecuredToken;
+import exception.ServerException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.Arrays;
 
 public class EndpointUtil {
     /**
@@ -51,4 +57,26 @@ public class EndpointUtil {
         return new String(req.getInputStream().readAllBytes());
     }
 
+    /**
+     * checks if a request's auth token is valid
+     * @return the account's uuid if valid, null otherwise
+     */
+    public static String checkAuthToken(HttpServletRequest req, DatabaseWrapper db) throws ServerException {
+        String authHeader = req.getHeader("Authorization");
+        if (authHeader == null) return null;
+
+        Token token = Token.getFromAuthHeader(authHeader);
+        if (token == null) return null;
+
+        Account account = db.getAccountTokensByUUID(token.accountUUID());
+        if (account == null) return null;
+
+        SecuredToken securedToken = token.generateSecuredToken(account.hash());
+
+        if (Arrays.stream(account.tokens()).anyMatch(t -> t != null && Arrays.equals(securedToken.checksum(), t.checksum()))) {
+            return account.uuid();
+        }
+        return null;
+
+    }
 }
