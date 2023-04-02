@@ -8,6 +8,7 @@ public class MainApplication extends GraphicsApplication {
 	private SomePane somePane;
 	private MenuPane menu;
 	private int count;
+	private LoginPane loginPane;
 
 	public void init() {
 		setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -17,10 +18,17 @@ public class MainApplication extends GraphicsApplication {
 		System.out.println("Hello, world!");
 		somePane = new SomePane(this);
 		menu = new MenuPane(this);
+		loginPane = new LoginPane(this);
 		setupInteractions();
-		switchToMenu();
+		switchToLogin();
+//		switchToMenu();
 	}
-
+	
+	public void switchToLogin() {
+		playRandomSound();
+		switchToScreen(loginPane);
+	}
+	
 	public void switchToMenu() {
 		playRandomSound();
 		count++;
