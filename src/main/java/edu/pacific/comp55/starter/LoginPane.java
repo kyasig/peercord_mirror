@@ -11,6 +11,7 @@ public class LoginPane extends GraphicsPane {
 		super();
 		program = app;
 		login = new GLabel("Login", 600, 100);
+		login.setFont("Futura-100");
 		
 	}
 	
