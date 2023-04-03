@@ -1,6 +1,7 @@
 package edu.pacific.comp55.starter;
 
 import acm.graphics.GCanvas;
+import acm.graphics.GLabel;
 
 import javax.swing.*;//for text field
 
@@ -14,10 +15,13 @@ public class MainApplication extends GraphicsApplication {
 	private SomePane somePane;
 	private MenuPane menu;
 	private LoginPane login;
+
+	//Variables for text field
 	private GCanvas canvas;
 	private JTextField username;
+	private JTextField password;
 	private int count;
-
+	
 	public void init() {
 		setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
 	}
@@ -34,11 +38,16 @@ public class MainApplication extends GraphicsApplication {
 	public void switchToLogin() {
 		playRandomSound();
 		count++;
+		//username and password
 		canvas = getGCanvas();
 		username  = new JTextField("Enter username");
 		username.setBounds(WINDOW_WIDTH/3, 350, WINDOW_WIDTH/3, WINDOW_HEIGHT/15);
+		password  = new JTextField("Enter password");
+		password.setBounds(WINDOW_WIDTH/3, 400, WINDOW_WIDTH/3, WINDOW_HEIGHT/15);
+		//signup
 		switchToScreen(login);
 		canvas.add(username);
+		canvas.add(password);
 		
 	}
 

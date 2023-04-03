@@ -3,6 +3,7 @@ package edu.pacific.comp55.starter;
 
 import acm.graphics.*;
 
+import java.awt.Color;
 import java.awt.event.MouseEvent;
 
 import javax.swing.*;//for text field
@@ -13,6 +14,8 @@ public class LoginPane extends GraphicsPane{
 	private String Font = "Futura";
 	private GLabel login;
 	private GLabel peercord;
+	private GButton loginButton;
+	//private GButton signupButton;
 	
 	public LoginPane (MainApplication app) { //constructor
 		super();
@@ -21,6 +24,9 @@ public class LoginPane extends GraphicsPane{
 		login.setFont(Font+"-75");
 		peercord = new GLabel("PeerCord", 390, 150);
 		peercord.setFont(Font+"-100");
+		loginButton = new GButton("LOGIN", 500, 500, 100, 50);
+		loginButton.setFillColor(Color.gray);
+		//signupButton = new GButton("Sign Up", )
 	}
 	
 	
@@ -29,6 +35,7 @@ public class LoginPane extends GraphicsPane{
 		// TODO Auto-generated method stub
 		program.add(login);
 		program.add(peercord);
+		program.add(loginButton);
 	}
 
 	@Override
@@ -40,8 +47,12 @@ public class LoginPane extends GraphicsPane{
 	
 	@Override
 	public void mouseClicked(MouseEvent e) {
-		
+		GObject obj = program.getElementAt(e.getX(), e.getY());
+		if (obj == loginButton) {
+			program.switchToSome();
+		}
 	}
+	
 
 
 }
