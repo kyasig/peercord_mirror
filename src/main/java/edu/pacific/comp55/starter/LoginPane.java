@@ -24,6 +24,7 @@ public class LoginPane extends GraphicsPane{
 		login.setFont(Font+"-75");
 		peercord = new GLabel("PeerCord", 390, 150);
 		peercord.setFont(Font+"-100");
+		peercord.setColor(Color.DARK_GRAY);
 		loginButton = new GButton("LOGIN", 700, 460, 100, 50);
 		loginButton.setFillColor(Color.gray);
 		signupButton = new GButton("Sign Up", 400, 460, 100, 50);
