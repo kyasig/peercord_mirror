@@ -1,8 +1,10 @@
 package edu.pacific.comp55.starter;
 
+import java.awt.event.MouseEvent;
+
 import acm.graphics.GLabel;
 
-public class LoginPane extends GraphicsPane {
+public class LoginPane extends GraphicsPane{
 	private MainApplication program; 
 	
 	private GLabel login;
@@ -27,5 +29,11 @@ public class LoginPane extends GraphicsPane {
 		// TODO Auto-generated method stub
 		program.remove(login);
 	}
+	
+	@Override
+	public void mouseClicked(MouseEvent e) {
+		System.out.print("mouse clicked");
+	}
+
 
 }
