@@ -7,6 +7,7 @@ public class MainApplication extends GraphicsApplication {
 
 	private SomePane somePane;
 	private MenuPane menu;
+	private LoginPane login;
 	private int count;
 
 	public void init() {
@@ -17,8 +18,15 @@ public class MainApplication extends GraphicsApplication {
 		System.out.println("Hello, world!");
 		somePane = new SomePane(this);
 		menu = new MenuPane(this);
+		login = new LoginPane(this);
 		setupInteractions();
-		switchToMenu();
+		switchToLogin();
+	}
+	
+	public void switchToLogin() {
+		playRandomSound();
+		count++;
+		switchToScreen(login);
 	}
 
 	public void switchToMenu() {

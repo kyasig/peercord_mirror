@@ -11,12 +11,8 @@ import java.awt.event.MouseEvent;
 public class LoginPane extends GraphicsPane{
 	private MainApplication program; 
 	private String Font = "Futura";
-
-	
 	private GLabel login;
 	private GLabel peercord;
-//	private GTextField username;
-//	private GTextField password;
 	
 	public LoginPane (MainApplication app) { //constructor
 		super();
@@ -25,13 +21,6 @@ public class LoginPane extends GraphicsPane{
 		login.setFont(Font+"-75");
 		peercord = new GLabel("PeerCord", 390, 150);
 		peercord.setFont(Font+"-100");
-		
-//		JTextField username = new JTextField("Enter username");
-//        username.setBounds(50, 50, 200, 30);
-        
-//        JTextField password = new JTextField("Enter password");
-//        username.setBounds(50, 50, 200, 30);
-		
 	}
 	
 	
@@ -40,8 +29,6 @@ public class LoginPane extends GraphicsPane{
 		// TODO Auto-generated method stub
 		program.add(login);
 		program.add(peercord);
-//		program.add(username);
-		
 	}
 
 	@Override
