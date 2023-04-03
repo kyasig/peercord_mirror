@@ -12,10 +12,12 @@ public class MainApplication extends GraphicsApplication {
 	public static final String MUSIC_FOLDER = "sounds";
 	private static final String[] SOUND_FILES = { "r2d2.mp3", "somethinlikethis.mp3" };
 
+	//Panels
 	private SomePane somePane;
 	private MenuPane menu;
 	private LoginPane login;
-
+	private ChatPane chat;
+	
 	//Variables for text field
 	private GCanvas canvas;
 	private JTextField username;
@@ -31,6 +33,7 @@ public class MainApplication extends GraphicsApplication {
 		somePane = new SomePane(this);
 		menu = new MenuPane(this);
 		login = new LoginPane(this);
+		chat = new ChatPane(this);
 		setupInteractions();
 		switchToLogin();
 	}
@@ -62,6 +65,12 @@ public class MainApplication extends GraphicsApplication {
 		switchToScreen(somePane);
 	}
 
+	public void switchToChat() {
+		canvas.remove(password);
+		canvas.remove(username);
+		switchToScreen(chat);
+	}
+	
 	private void playRandomSound() {
 		AudioPlayer audio = AudioPlayer.getInstance();
 		audio.playSound(MUSIC_FOLDER, SOUND_FILES[count % SOUND_FILES.length]);

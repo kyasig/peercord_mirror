@@ -45,13 +45,15 @@ public class LoginPane extends GraphicsPane{
 		// TODO Auto-generated method stub
 		program.remove(login);
 		program.remove(peercord);
+		program.remove(loginButton);
+		program.remove(signupButton);
 	}
 	
 	@Override
 	public void mouseClicked(MouseEvent e) {
 		GObject obj = program.getElementAt(e.getX(), e.getY());
 		if (obj == loginButton) {
-			program.switchToSome();
+			program.switchToChat();
 		}
 	}
 	
