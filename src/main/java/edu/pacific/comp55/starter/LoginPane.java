@@ -5,7 +5,7 @@ import acm.graphics.*;
 
 import java.awt.event.MouseEvent;
 
-
+import javax.swing.*;//for text field
 
 
 public class LoginPane extends GraphicsPane{
@@ -40,7 +40,7 @@ public class LoginPane extends GraphicsPane{
 	
 	@Override
 	public void mouseClicked(MouseEvent e) {
-		System.out.print("mouse clicked");
+		
 	}
 
 
