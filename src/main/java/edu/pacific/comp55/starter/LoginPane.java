@@ -15,7 +15,7 @@ public class LoginPane extends GraphicsPane{
 	private GLabel login;
 	private GLabel peercord;
 	private GButton loginButton;
-	//private GButton signupButton;
+	private GButton signupButton;
 	
 	public LoginPane (MainApplication app) { //constructor
 		super();
@@ -24,9 +24,10 @@ public class LoginPane extends GraphicsPane{
 		login.setFont(Font+"-75");
 		peercord = new GLabel("PeerCord", 390, 150);
 		peercord.setFont(Font+"-100");
-		loginButton = new GButton("LOGIN", 500, 500, 100, 50);
+		loginButton = new GButton("LOGIN", 700, 460, 100, 50);
 		loginButton.setFillColor(Color.gray);
-		//signupButton = new GButton("Sign Up", )
+		signupButton = new GButton("Sign Up", 400, 460, 100, 50);
+		signupButton.setFillColor(Color.LIGHT_GRAY);
 	}
 	
 	
@@ -36,6 +37,7 @@ public class LoginPane extends GraphicsPane{
 		program.add(login);
 		program.add(peercord);
 		program.add(loginButton);
+		program.add(signupButton);
 	}
 
 	@Override
