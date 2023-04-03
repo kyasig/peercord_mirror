@@ -1,13 +1,14 @@
 package edu.pacific.comp55.starter;
 
-import acm.graphics.*;
-import javax.swing.*;
-import acm.program.*;
-import acm.util.*;
-import java.awt.*;
-import javafx.scene.paint.Color;
 
-public class LoginPane extends GraphicsPane {
+import acm.graphics.*;
+
+import java.awt.event.MouseEvent;
+
+
+
+
+public class LoginPane extends GraphicsPane{
 	private MainApplication program; 
 	private String Font = "Futura";
 
@@ -49,5 +50,11 @@ public class LoginPane extends GraphicsPane {
 		program.remove(login);
 		program.remove(peercord);
 	}
+	
+	@Override
+	public void mouseClicked(MouseEvent e) {
+		System.out.print("mouse clicked");
+	}
+
 
 }
