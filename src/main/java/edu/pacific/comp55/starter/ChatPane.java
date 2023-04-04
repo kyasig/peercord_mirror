@@ -7,6 +7,7 @@ public class ChatPane extends GraphicsPane{
 	private MainApplication program; 
 	GLabel chat = new GLabel("This is the chat screen", 600, 350);
 	
+	
 	public ChatPane (MainApplication app) {
 		super();
 		program = app;
