@@ -17,6 +17,7 @@ public class MainApplication extends GraphicsApplication {
 	private MenuPane menu;
 	private LoginPane login;
 	private ChatPane chat;
+	private SettingsPane settings;
 	
 	//Variables for text field
 	private GCanvas canvas;
@@ -34,8 +35,10 @@ public class MainApplication extends GraphicsApplication {
 		menu = new MenuPane(this);
 		login = new LoginPane(this);
 		chat = new ChatPane(this);
+		settings = new SettingsPane(this);
 		setupInteractions();
-		switchToLogin();
+//		switchToLogin();
+		switchToSettings();
 	}
 	
 	public void switchToLogin() {
@@ -52,6 +55,12 @@ public class MainApplication extends GraphicsApplication {
 		canvas.add(username);
 		canvas.add(password);
 		
+	}
+	
+	public void switchToSettings() {
+		playRandomSound();
+		count++;
+		switchToScreen(settings);
 	}
 
 	public void switchToMenu() {
