@@ -60,6 +60,11 @@ public class GButton extends GCompound {
 		}
 		label.setFont(new Font(name, style, size - 1));
 	}
+	
+	public void setFontSizeColor(String fontsize, Color color) {
+		message.setFont(fontsize);
+		message.setColor(color);
+	}
 
 	public void setFillColor(Color col) {
 		rect.setFillColor(col);
