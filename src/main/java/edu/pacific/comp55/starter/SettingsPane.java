@@ -1,11 +1,27 @@
 package edu.pacific.comp55.starter;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import acm.graphics.GCompound;
 import acm.graphics.GLabel;
 import acm.program.GraphicsProgram;
+import acm.util.*;
+import javax.swing.Timer;
 
-public class SettingsPane extends GraphicsPane {
+public class SettingsPane extends GraphicsPane implements ActionListener {
 	private MainApplication program; 
 	private GLabel settings = new GLabel("this is settings", 100, 100);
+	
+	
+	//copied
+	private static final int PANEL_WIDTH = 200;
+    private static final int ANIMATION_DELAY = 20;
+    private static final int ANIMATION_STEP = 5;
+    private GCompound panel;
+    private GButton button = new GButton("Show/Hide Panel", 150, 150, 50, 50);
+    private boolean panelVisible = false;
+	
 	
 	
 	public SettingsPane (MainApplication app) {
@@ -25,6 +41,65 @@ public class SettingsPane extends GraphicsPane {
 		// TODO Auto-generated method stub
 		
 	}
+	
+	
+	
+	
+    public void actionPerformed(ActionEvent e) {
+        // toggle the panel's visibility
+        if (panelVisible) {
+            hidePanel();
+        } else {
+            showPanel();
+        }
+    }
+    
+    private GCompound createPanel() {
+        // create a new GCompound object to hold the panel contents
+        GCompound panel = new GCompound();
+        
+        // add components to the panel (e.g. buttons, labels, etc.)
+        // ...
+        
+        // return the panel
+        return panel;
+    }
+    
+    private void showPanel() {
+        // animate the panel sliding in from the right
+        animatePanel(panel, program.getWidth() - PANEL_WIDTH);
+        panelVisible = true;
+    }
+    
+    private void hidePanel() {
+        // animate the panel sliding out to the right
+        animatePanel(panel, program.getWidth());
+        panelVisible = false;
+    }
+    
+    private void animatePanel(GCompound panel, int targetX) {
+        // create a new GTimer object to control the animation
+        Timer timer = new Timer(ANIMATION_DELAY, this);
+        
+        // set the initial position of the panel
+        double x = panel.getX();
+        double y = panel.getY();
+        
+        // start the timer and animate the panel
+        timer.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (x > targetX) {
+                    // slide the panel to the left
+                    x -= ANIMATION_STEP;
+                    panel.setLocation(x, y);
+                } else {
+                    // stop the animation
+                    timer.stop();
+                }
+            }
+        });
+        timer.start();
+    }
 
 
 	
