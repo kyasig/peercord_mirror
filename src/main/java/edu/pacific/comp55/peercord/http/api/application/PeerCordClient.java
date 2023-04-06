@@ -1,0 +1,194 @@
+package edu.pacific.comp55.peercord.http.api.application;
+
+import edu.pacific.comp55.peercord.http.api.cache.ClientCache;
+import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
+import edu.pacific.comp55.peercord.http.api.data.ResponseStatus;
+import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
+import edu.pacific.comp55.peercord.http.api.data.application.User;
+import edu.pacific.comp55.peercord.http.api.data.request.ApiAuthRequestsV1;
+import edu.pacific.comp55.peercord.http.api.data.request.ApiRequest;
+import edu.pacific.comp55.peercord.http.api.data.request.ApiRequestsV1;
+import edu.pacific.comp55.peercord.http.api.data.response.ApiFailureResponse;
+import edu.pacific.comp55.peercord.http.api.data.response.ApiResponse;
+import edu.pacific.comp55.peercord.http.api.data.response.ApiSuccessResponse;
+import edu.pacific.comp55.peercord.http.api.exception.ApiException;
+import edu.pacific.comp55.peercord.http.api.exception.UnexpectedResponseException;
+import com.google.gson.Gson;
+import reactor.core.publisher.Mono;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Optional;
+
+public class PeerCordClient {
+    private final HttpClient client;
+    private final Gson gson;
+    private final PeerCordConfig conf;
+    private final PeerCordStoredData data;
+    private final ClientCache clientCache;
+
+    public PeerCordClient(PeerCordConfig conf, PeerCordStoredData data) {
+        client = HttpClient.newBuilder()
+                .build();
+        gson = new Gson();
+
+        this.conf = conf;
+        this.data = data;
+        clientCache = new ClientCache();
+    }
+
+    public Mono<User> getUserByUsername(String username) {
+        // check cache
+        User cached = clientCache.getUserByUsername(username);
+        if (cached != null) return Mono.fromCallable(() -> cached);
+
+        // get api
+        return getUserByUsernameNoCache(username);
+    }
+
+    public Mono<User> getUserByUsernameNoCache(String username) {
+        return doAsyncApiRequest(
+                "/api/v1/user",
+                "GET",
+                new ApiRequestsV1.UserGetRequestContent()
+                        .setUsername(username),
+                ApiRequestsV1.UserGetResponseContent.class)
+                .map(r -> r.toUser(this))
+                .doOnNext(clientCache::insertCache)
+                .checkpoint();
+    }
+
+    public Mono<User> getUserByUuid(String userUuid) {
+        // check cache
+        User cached = clientCache.getUserByUuid(userUuid);
+        if (cached != null) return Mono.fromCallable(() -> cached);
+
+        // get from api
+        return getUserByUuidNoCache(userUuid);
+    }
+
+
+    public Mono<User> getUserByUuidNoCache(String userUuid) {
+        return doAsyncApiRequest(
+                "/api/v1/user",
+                "GET",
+                new ApiRequestsV1.UserGetRequestContent()
+                        .setUuid(userUuid),
+                ApiRequestsV1.UserGetResponseContent.class)
+                .map(r -> r.toUser(this))
+                .doOnNext(clientCache::insertCache)
+                .checkpoint();
+    }
+
+
+    public String getSelfUserUuid() {
+        return data.getAccountUuid();
+    }
+
+
+    public Mono<User> getSelfAsUser() {
+        return getUserByUuid(getSelfUserUuid());
+    }
+
+
+    public Mono<User> getSelfAsUserNoCache() {
+        return getUserByUuidNoCache(getSelfUserUuid());
+    }
+
+    public boolean hasAuthToken() {
+        return data.getAuthenticationToken() != null;
+    }
+
+    public Mono<Optional<Boolean>> isLoggedIn() {
+        if (!hasAuthToken()) return Mono.fromCallable(() -> Optional.of(false));
+        return getSelfAsUser().map(user -> Optional.of(true))
+                .onErrorResume(t -> {
+                    if (t instanceof ApiException) {
+                        // todo: check for unauthorized
+                        return Mono.fromCallable(() -> Optional.of(false));
+                    }
+                    return Mono.fromCallable(Optional::empty);
+                })
+                .checkpoint();
+    }
+
+
+    /**
+     * Attempts to log in to an account
+     * todo: require https (we can't do development very easily over https, but it's important for security
+     * @param usernameOrEmail username or email of the account (cannot contain a ':')
+     * @param password password of the account
+     * @return A login response containing the session token (it will be automatically added to the PeerCordStored data)
+     */
+    public Mono<ApiAuthRequestsV1.LoginResponseContent> login(String usernameOrEmail, String password) {
+        Base64.Encoder e = Base64.getEncoder();
+        String authString = "Basic " + e.encodeToString((usernameOrEmail + ':' + password).getBytes(StandardCharsets.UTF_8));
+
+        return doAsyncApiRequest("/api/auth/v1/login", "GET", null, ApiAuthRequestsV1.LoginResponseContent.class, authString)
+                .doOnSuccess(r -> {
+                    data.setAuthenticationToken(r.getSession_token());
+                    data.setAccountUuid(r.getAccount_uuid());
+                }).checkpoint();
+    }
+
+    /**
+     * Executes an api request asynchronously
+     * The async aspect of this function should be heavily utilized, as it allows for a responsive interface
+     * this function should also not be used directly by aspects of the UI
+     * @param endpoint The endpoint to access (ex: "/api/v1/user")
+     * @param method The http method (one of "GET", "POST", "PUT", "DELETE")
+     * @param apiRequest The api request object with the parameters for the request
+     * @param expectedResponseType The type of response object that should be given by the api if everything goes well
+     * @return A mono asynchronous response object
+     */
+    public <T extends ApiSuccessResponse> Mono<T> doAsyncApiRequest(String endpoint, String method, ApiRequest apiRequest, Class<T> expectedResponseType) {
+        return doAsyncApiRequest(endpoint, method, apiRequest, expectedResponseType, data.getAuthenticationToken());
+    }
+
+
+    public <T extends ApiSuccessResponse> Mono<T> doAsyncApiRequest(String endpoint, String method, ApiRequest apiRequest, Class<T> expectedResponseType, String auth) {
+
+        HttpRequest.Builder httpRequestBuilder = HttpRequest.newBuilder()
+                .uri(URI.create(conf.getApiHostname() + endpoint))
+                .method(method, HttpRequest.BodyPublishers.ofString(gson.toJson(apiRequest)));
+
+        if (auth != null) {
+            httpRequestBuilder = httpRequestBuilder
+                    .setHeader("Authorization", auth);
+        }
+
+        HttpRequest httpRequest = httpRequestBuilder.build();
+
+        //todo: create a callback for auth errors for the ui
+        return Mono.fromCallable(() -> {
+                    HttpResponse<String> resp = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+                    ApiResponse baseResponse = gson.fromJson(resp.body(), ApiResponse.class);
+
+                    switch (baseResponse.getStatus()) {
+                        case ResponseStatus.SUCCESS -> {
+                            T success = gson.fromJson(resp.body(), expectedResponseType);
+                            success.setHttpResponse(resp);
+                            return success;
+                        }
+                        case ResponseStatus.FAILURE -> {
+                            ApiFailureResponse fail = gson.fromJson(resp.body(), ApiFailureResponse.class);
+                            fail.setHttpResponse(resp);
+                            throw new ApiException(fail);
+                        }
+                        default -> throw new UnexpectedResponseException(resp, expectedResponseType);
+                    }
+                })
+                .doOnError(throwable -> {
+                    if (throwable instanceof ApiException e) {
+                        if (e.getApiFailureResponse().getHttpResponse().statusCode() == 401) {
+                            System.out.println("User needs to log in again");
+                        }
+                    }
+                });
+    }
+}
+
