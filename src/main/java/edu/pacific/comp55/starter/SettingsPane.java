@@ -2,9 +2,11 @@ package edu.pacific.comp55.starter;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
 
 import acm.graphics.GCompound;
 import acm.graphics.GLabel;
+import acm.graphics.GObject;
 import acm.program.GraphicsProgram;
 import acm.util.*;
 import javax.swing.Timer;
@@ -32,6 +34,8 @@ public class SettingsPane extends GraphicsPane implements ActionListener {
 	@Override
 	public void showContents() {
 		program.add(settings);
+		program.add(button);
+		program.add(panel, program.getWidth(), 0);
 		// TODO Auto-generated method stub
 		
 	}
@@ -42,7 +46,17 @@ public class SettingsPane extends GraphicsPane implements ActionListener {
 		
 	}
 	
-	
+	@Override
+	public void mousePressed(MouseEvent e) {
+		GObject obj = program.getElementAt(e.getX(), e.getY());
+		if (obj == button) {
+			if (panelVisible) {
+                hidePanel();
+            } else {
+                showPanel();
+            }
+		}
+	}
 	
 	
     public void actionPerformed(ActionEvent e) {
@@ -77,17 +91,19 @@ public class SettingsPane extends GraphicsPane implements ActionListener {
         panelVisible = false;
     }
     
-    private void animatePanel(GCompound panel, int targetX) {
+    private void animatePanel(GCompound panel, double targetX) {
         // create a new GTimer object to control the animation
         Timer timer = new Timer(ANIMATION_DELAY, this);
         
         // set the initial position of the panel
-        double x = panel.getX();
-        double y = panel.getY();
+//        double x = panel.getX();
+//        double y = panel.getY();
         
         // start the timer and animate the panel
         timer.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+            	double x = panel.getX();
+                double y = panel.getY();
                 if (x > targetX) {
                     // slide the panel to the left
                     x -= ANIMATION_STEP;
