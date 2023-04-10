@@ -19,7 +19,7 @@ public class SceneController {
 		
 		System.out.println("SceneController switch to Main");
 		
-		Parent root = FXMLLoader.load(getClass().getResource("mainScene.fxml"));
+		Parent root = FXMLLoader.load(getClass().getResource("/mainScene.fxml"));
 		stage = (Stage)((Node)e.getSource()).getScene().getWindow();
 		
 		scene = new Scene(root);

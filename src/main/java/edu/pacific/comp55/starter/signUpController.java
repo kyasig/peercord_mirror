@@ -25,7 +25,7 @@ public class signUpController {
     public void switchToLogin(ActionEvent e) throws IOException{
     	
     	System.out.println("mainScene switch to login");
-		Parent root = FXMLLoader.load(getClass().getResource("loginScene.fxml"));
+		Parent root = FXMLLoader.load(getClass().getResource("/loginScene.fxml"));
 		stage = (Stage)((Node)e.getSource()).getScene().getWindow();
 		
 		scene = new Scene(root);

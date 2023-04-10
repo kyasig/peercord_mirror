@@ -31,7 +31,7 @@ public class loginSceneController {
     public void switchToMain(ActionEvent e) throws IOException{
     	
     	System.out.println("loginScene switch to Main");
-		Parent root = FXMLLoader.load(getClass().getResource("mainScene.fxml"));
+		Parent root = FXMLLoader.load(getClass().getResource("/mainScene.fxml"));
 		stage = (Stage)((Node)e.getSource()).getScene().getWindow();
 		
 		scene = new Scene(root);
@@ -42,7 +42,7 @@ public class loginSceneController {
     @FXML
     public void switchToSignUp(ActionEvent event) throws IOException{
     	System.out.println("loginScene switch to sign up");
-    	FXMLLoader loader = new FXMLLoader(getClass().getResource("signUp.fxml"));
+    	FXMLLoader loader = new FXMLLoader(getClass().getResource("/signUp.fxml"));
     	System.out.println("loader loaded");
         Stage stage = (Stage)((Node)event.getSource()).getScene().getWindow();
         System.out.println("stage loaded");
