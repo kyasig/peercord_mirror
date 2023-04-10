@@ -1,0 +1,150 @@
+package edu.pacific.comp55.peercord.http.examples;
+
+import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
+import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
+import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
+import edu.pacific.comp55.peercord.http.api.data.application.Channel;
+import edu.pacific.comp55.peercord.http.api.data.application.Message;
+import edu.pacific.comp55.peercord.http.api.exception.ApiException;
+import reactor.core.publisher.Mono;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Calendar;
+import java.util.Scanner;
+import java.util.TimeZone;
+import java.util.concurrent.atomic.AtomicReference;
+
+
+public class TestClient {
+    public static void main(String[] args) throws IOException, InterruptedException {
+
+        PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
+                .setApiHostname("http://localhost:8081");
+        PeerCordStoredData defaultData = PeerCordStoredData
+                .getDefault()
+                .setAccountUuid("15209140-1961-4dcd-8b7f-5b7d7e41c675")
+                .setAuthenticationToken("MTUyMDkxNDAtMTk2MS00ZGNkLThiN2YtNWI3ZDdlNDFjNjc1.MTY3Nzg5MTAwNA==.MDhmNDEwZDUtZjc0OS00NmVjLTliZDItODUyMzE0MmZjNjQw");
+        PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, defaultData);
+        Calendar.getInstance(TimeZone.getDefault()).get(Calendar.YEAR);
+        System.out.println("checking logged in status");
+        boolean loggedIn = peerCordClient.isLoggedIn()
+                .blockOptional()
+                .orElseThrow()
+                .orElse(false);
+
+        if (!loggedIn) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("You are not logged in\n\n");
+            System.out.println("<===== Login =====>");
+
+            System.out.print("username/email: ");
+            String user = scanner.nextLine();
+            System.out.print("password: ");
+            String pass = scanner.nextLine();
+
+            peerCordClient.login(user, pass)
+                    .doOnSuccess(r -> {
+                        System.out.println("Successfully logged in! Account uuid is: " + r.getAccount_uuid());
+                        System.out.println(r.getSession_token());
+                    })
+                    .doOnError(t -> {
+                        if (t instanceof ApiException e) {
+                            System.out.println("Failed to log in: " + e.getMessage());
+                            return;
+                        }
+                        System.out.println("Unexpected failure while logging in (check your Internet connection)");
+                    })
+                    .block();
+
+
+        }
+
+
+        peerCordClient.getUserByUsername("testuser")
+                .doOnSuccess(r -> System.out.println("Successfully got user: " + r.getUsername() + " (" + r.getUuid() + ") " + r.getAbout()))
+                .doOnError(t -> System.out.println("Failed to get the user"))
+                .subscribe();
+        peerCordClient.getUserByUsername("billy")
+                .doOnSuccess(r -> System.out.println("Successfully got user: " + r.getUsername() + " (" + r.getUuid() + ") " + r.getAbout()))
+                .doOnError(t -> System.out.println("Failed to get the user"))
+                .subscribe();
+        peerCordClient.getUserByUsername("bob")
+                .doOnSuccess(r -> System.out.println("Successfully got user: " + r.getUsername() + " (" + r.getUuid() + ") " + r.getAbout()))
+                .doOnError(t -> System.out.println("Failed to get the user"))
+                .subscribe();
+        peerCordClient.getUserByUsername("joe")
+                .doOnSuccess(r -> System.out.println("Successfully got user: " + r.getUsername() + " (" + r.getUuid() + ") " + r.getAbout()))
+                .doOnError(t -> System.out.println("Failed to get the user"))
+                .subscribe();
+
+
+
+        // note: initialization of a channel this way is not correct
+        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "f6e28dff-207f-476c-89cf-25a5429eff71", Instant.now());
+
+
+//        System.out.println("Messages before timestamp:");
+//        dummyChannel.getMessagesAroundTimestamp(20, Instant.ofEpochSecond(1677618351L), true)
+//                .flatMap(message ->
+//                        message.getAuthorAsUser()
+//                                .flatMap(user -> {
+//                                    System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
+//                                    return Mono.empty();
+//                                })
+//                                .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
+//                .doOnError(throwable ->
+//                        System.out.println("Failed to get messages: " + throwable.getMessage()))
+//                .blockLast();
+//
+//        System.out.println("Messages after timestamp:");
+//        dummyChannel.getMessagesAroundTimestamp(20, Instant.ofEpochSecond(1677618351L), false)
+//                .flatMap(message ->
+//                        message.getAuthorAsUser()
+//                                .flatMap(user -> {
+//                                    System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
+//                                    return Mono.empty();
+//                                })
+//                                .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
+//                .doOnError(throwable ->
+//                        System.out.println("Failed to get messages: " + throwable.getMessage()))
+//                .blockLast();
+
+
+        System.out.println("Getting latest messages:");
+        dummyChannel.getLatestMessages(20)
+                .flatMap(message ->
+                        message.getAuthorAsUser()
+                                .flatMap(user -> {
+                                    System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
+                                    return Mono.empty();
+                                })
+                                .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
+                .doOnError(throwable ->
+                        System.out.println("Failed to get messages: " + throwable.getMessage()))
+                .blockLast();
+
+        System.out.println("Checking for new messages:");
+        AtomicReference<Message> latestMessage = new AtomicReference<>(dummyChannel.getLatestMessages(1).blockLast());
+        System.out.println(latestMessage.get());
+        while (true) {
+            latestMessage.get().getMessagesAfterThisOne(20)
+                    .doOnNext(
+                            msg -> {
+                                if (msg.getUuid().equals(latestMessage.get().getUuid())) return;
+                                latestMessage.set(msg);
+
+                                msg.getAuthorAsUser().subscribe(
+                                        user -> System.out.println(msg.getTimestamp() + " " + user.getUsername() + ": " + new String(msg.getContent())),
+                                        throwable -> System.out.println(msg.getTimestamp() + " (unable to fetch user): " + new String(msg.getContent()))
+                                );
+                            })
+                    .doOnError(throwable -> System.out.println("failed to load messages"))
+                    .then(Mono.delay(Duration.ofMillis(1000)))
+                    .block();
+        }
+
+
+    }
+}

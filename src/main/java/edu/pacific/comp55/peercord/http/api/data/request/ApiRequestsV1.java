@@ -1,0 +1,234 @@
+package edu.pacific.comp55.peercord.http.api.data.request;
+
+import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
+import edu.pacific.comp55.peercord.http.api.data.application.Message;
+import edu.pacific.comp55.peercord.http.api.data.application.User;
+import edu.pacific.comp55.peercord.http.api.data.response.ApiSuccessResponse;
+
+import java.time.Instant;
+import java.util.Base64;
+
+public class ApiRequestsV1 {
+
+
+
+
+    // /api/v1/user
+    // GET
+    public static class UserGetRequestContent extends ApiRequest {
+        private String uuid;
+        private String username;
+
+        public UserGetRequestContent() {
+
+        }
+
+        public String getUuid() {
+            return uuid;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public UserGetRequestContent setUuid(String uuid) {
+            this.uuid = uuid;
+            return this;
+        }
+
+        public UserGetRequestContent setUsername(String username) {
+            this.username = username;
+            return this;
+        }
+    }
+
+    public static class UserGetResponseContent extends ApiSuccessResponse {
+        private final String uuid;
+        private final String username;
+        private final String icon;
+        private final String about; //(status)
+        private final long timestamp;
+
+        public UserGetResponseContent(String uuid, String username, String icon, String about, long timestamp) {
+            this.uuid = uuid;
+            this.username = username;
+            this.icon = icon;
+            this.about = about;
+            this.timestamp = timestamp;
+        }
+
+        public String getUuid() {
+            return uuid;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public String getIcon() {
+            return icon;
+        }
+
+        public String getAbout() {
+            return about;
+        }
+
+        public long getTimestamp() {
+            return timestamp;
+        }
+
+        public User toUser(PeerCordClient client) {
+            return new User(client, uuid, username, icon, about, Instant.ofEpochSecond(timestamp));
+        }
+    }
+
+    // /api/v1/room/text_channel/message
+    public static class ChannelMessagesGetRequestContent extends ApiRequest {
+        private String room_uuid;
+        private String channel_uuid;
+        private Long timestamp;
+        private Boolean before;
+        private Integer max_number;
+
+        public ChannelMessagesGetRequestContent() {
+        }
+
+        public String getRoom_uuid() {
+            return room_uuid;
+        }
+
+        public ChannelMessagesGetRequestContent setRoom_uuid(String room_uuid) {
+            this.room_uuid = room_uuid;
+            return this;
+        }
+
+        public String getChannel_uuid() {
+            return channel_uuid;
+        }
+
+        public ChannelMessagesGetRequestContent setChannel_uuid(String channel_uuid) {
+            this.channel_uuid = channel_uuid;
+            return this;
+        }
+
+        public Long getTimestamp() {
+            return timestamp;
+        }
+
+        public ChannelMessagesGetRequestContent setTimestamp(Long timestamp) {
+            this.timestamp = timestamp;
+            return this;
+        }
+
+        public Boolean getBefore() {
+            return before;
+        }
+
+        public ChannelMessagesGetRequestContent setBefore(Boolean before) {
+            this.before = before;
+            return this;
+        }
+
+        public Integer getMax_number() {
+            return max_number;
+        }
+
+        public ChannelMessagesGetRequestContent setMax_number(Integer max_number) {
+            this.max_number = max_number;
+            return this;
+        }
+    }
+    public static class ChannelMessagesGetResponseContent extends ApiSuccessResponse {
+        private final ApiMessage[] messages;
+
+        public ChannelMessagesGetResponseContent(ApiMessage[] messages) {
+            this.messages = messages;
+        }
+
+        public ApiMessage[] getMessages() {
+            return messages;
+        }
+    }
+    public record ApiMessage(String uuid, String channel, String room, String author, String content, Integer encryption, Long timestamp) {
+        public Message toMessage(PeerCordClient client) {
+            return new Message(client, uuid, channel, room, author, Base64.getDecoder().decode(content), encryption, Instant.ofEpochSecond(timestamp));
+        }
+    }
+
+    public static class MessageSendInChannelRequestContent extends ApiRequest {
+        private String room_uuid;
+        private String channel_uuid;
+        private String encrypted_content;
+        private int encryption_type;
+
+        public MessageSendInChannelRequestContent() {
+        }
+
+        public String getRoom_uuid() {
+            return room_uuid;
+        }
+
+        public MessageSendInChannelRequestContent setRoom_uuid(String room_uuid) {
+            this.room_uuid = room_uuid;
+            return this;
+        }
+
+        public String getChannel_uuid() {
+            return channel_uuid;
+        }
+
+        public MessageSendInChannelRequestContent setChannel_uuid(String channel_uuid) {
+            this.channel_uuid = channel_uuid;
+            return this;
+        }
+
+        public String getEncrypted_content() {
+            return encrypted_content;
+        }
+
+        public MessageSendInChannelRequestContent setEncrypted_content(String encrypted_content) {
+            this.encrypted_content = encrypted_content;
+            return this;
+        }
+
+        public int getEncryption_type() {
+            return encryption_type;
+        }
+
+        public MessageSendInChannelRequestContent setEncryption_type(int encryption_type) {
+            this.encryption_type = encryption_type;
+            return this;
+        }
+    }
+    public static class MessageSendInChannelResponseContent extends ApiSuccessResponse {
+        private final String message_uuid;
+        private final Long timestamp;
+
+        public MessageSendInChannelResponseContent(String message_uuid, Long timestamp) {
+            this.message_uuid = message_uuid;
+            this.timestamp = timestamp;
+        }
+
+        public String getMessage_uuid() {
+            return message_uuid;
+        }
+
+        public Long getTimestamp() {
+            return timestamp;
+        }
+
+        public Message toMessage(PeerCordClient client, MessageSendInChannelRequestContent requestContent) {
+            return new Message(
+                    client,
+                    message_uuid,
+                    requestContent.channel_uuid,
+                    requestContent.room_uuid,
+                    client.getSelfUserUuid(),
+                    Base64.getDecoder().decode(requestContent.encrypted_content),
+                    requestContent.encryption_type,
+                    Instant.ofEpochSecond(timestamp)
+            );
+        }
+    }
+
+}
