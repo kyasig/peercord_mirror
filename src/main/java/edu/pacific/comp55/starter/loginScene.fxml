@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.loginSceneController">
+   <children>
+      <Label layoutX="300.0" layoutY="76.0" prefHeight="111.0" prefWidth="486.0" text="PeerCord" textFill="#4e4a4abd">
+         <font>
+            <Font name="Tahoma Bold" size="96.0" />
+         </font>
+      </Label>
+      <Label layoutX="452.0" layoutY="186.0" text="Login">
+         <font>
+            <Font size="45.0" />
+         </font>
+      </Label>
+      <TextField fx:id="username" layoutX="342.0" layoutY="264.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter username" />
+      <Button fx:id="logInButton" layoutX="657.0" layoutY="369.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" onAction="#switchToMain" prefHeight="38.0" prefWidth="85.0" text="LOGIN" />
+      <PasswordField fx:id="password" layoutX="342.0" layoutY="319.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter password" />
+      <Button fx:id="signUpButton" layoutX="500.0" layoutY="432.0" mnemonicParsing="false" onAction="#switchToSignUp" prefHeight="43.0" prefWidth="101.0" style="-fx-background-color: transparent;" text="Sign Up" textFill="#003bff" underline="true">
+         <font>
+            <Font size="20.0" />
+         </font>
+      </Button>
+      <Label layoutX="273.0" layoutY="271.0" text="Username:" />
+      <Label layoutX="275.0" layoutY="326.0" text="Password:" />
+      <Label layoutX="402.0" layoutY="439.0" text="Not a user?">
+         <font>
+            <Font size="20.0" />
+         </font>
+      </Label>
+   </children>
+</AnchorPane>
