@@ -66,7 +66,6 @@ public class TestOtherClient {
         }
 
 
-
     }
     public static byte[] encrypt(String data) throws Exception {
         byte[] dataInBytes = data.getBytes();
