@@ -9,6 +9,7 @@ import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Calendar;
@@ -32,7 +33,7 @@ public class TestClient {
         boolean loggedIn = peerCordClient.isLoggedIn()
                 .blockOptional()
                 .orElseThrow()
-                .orElse(false);
+                .orElseThrow(() -> new ConnectException("Unable to contact server"));
 
         if (!loggedIn) {
             Scanner scanner = new Scanner(System.in);

@@ -7,6 +7,7 @@ import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 
+import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Scanner;
@@ -26,7 +27,7 @@ public class TestOtherClient {
         boolean loggedIn = peerCordClient.isLoggedIn()
                 .blockOptional()
                 .orElseThrow()
-                .orElse(false);
+                .orElseThrow(() -> new ConnectException("Unable to contact server"));
 
 
 
