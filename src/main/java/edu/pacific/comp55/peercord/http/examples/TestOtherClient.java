@@ -11,8 +11,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Scanner;
 
+import javax.crypto.Cipher;
+
 public class TestOtherClient {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
                 .setApiHostname("http://localhost:8081");
         PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, PeerCordStoredData.getDefault());
@@ -59,11 +61,17 @@ public class TestOtherClient {
         Scanner scanner = new Scanner(System.in);
         while (true) {
             String in = scanner.nextLine();
-            dummyChannel.sendMessage(in.getBytes(StandardCharsets.UTF_8), EncryptionType.NO_ENCRYPTION.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
+            dummyChannel.sendMessage(encrypt(in), EncryptionType.NO_ENCRYPTION.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
                     throwable -> System.out.println("FUCK"));
         }
 
 
-
+    }
+    public static byte[] encrypt(String data) throws Exception {
+        byte[] dataInBytes = data.getBytes();
+        Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
+        encryptionCipher.init(Cipher.ENCRYPT_MODE, edu.pacific.comp55.peercord.http.api.application.peercordEncryption.getKey());
+        byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
+        return encryptedBytes;
     }
 }
