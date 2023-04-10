@@ -12,9 +12,9 @@ import java.util.Base64;
 
 public class peercordEncryption {
 	private static SecretKey key;
-    private final int DATA_LENGTH = 128;
+    private static final int DATA_LENGTH = 128;
     
-    public void init(String pass) throws Exception {
+    public static void init(String pass) throws Exception {
         /*KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
         keyGenerator.init(KEY_SIZE);
         key = keyGenerator.generateKey(); //generates a 128 byte key, can be 128, 192, or 256 byte key. */

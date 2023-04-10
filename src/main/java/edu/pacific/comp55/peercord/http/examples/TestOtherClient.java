@@ -1,6 +1,7 @@
 package edu.pacific.comp55.peercord.http.examples;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
+import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
@@ -62,16 +63,17 @@ public class TestOtherClient {
         Scanner scanner = new Scanner(System.in);
         while (true) {
             String in = scanner.nextLine();
-            dummyChannel.sendMessage(encrypt(in), EncryptionType.NO_ENCRYPTION.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
+            dummyChannel.sendMessage(encrypt(in), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
                     throwable -> System.out.println("FUCK"));
         }
 
 
     }
     public static byte[] encrypt(String data) throws Exception {
+    	peercordEncryption.init("password");
         byte[] dataInBytes = data.getBytes();
         Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
-        encryptionCipher.init(Cipher.ENCRYPT_MODE, edu.pacific.comp55.peercord.http.api.application.peercordEncryption.getKey());
+        encryptionCipher.init(Cipher.ENCRYPT_MODE, peercordEncryption.getKey());
         byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
         return encryptedBytes;
     }
