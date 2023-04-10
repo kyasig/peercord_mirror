@@ -34,6 +34,16 @@ dependencies {
     implementation files('lib/acm.jar')
     implementation files('lib/jfreechart-1.5.4.jar')
     implementation files('lib/org.eclipse.paho.client.mqttv3-1.2.5.jar')
+    implementation files('lib/javafx.base.jar')
+    implementation files('lib/javafx.graphics.jar')
+    implementation files('lib/javafx.fxml.jar')
+    implementation files('lib/javafx.controls.jar')
+    implementation files('lib/javafx.media.jar')
+    implementation files('lib/javafx.swing.jar')
+    implementation files('lib/javafx.web.jar')
+    implementation files('lib/javafx-swt.jar')
+
+    implementation
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'org.cache2k:cache2k-api:2.6.1.Final'
     implementation 'org.cache2k:cache2k-core:2.6.1.Final'
