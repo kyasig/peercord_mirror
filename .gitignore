@@ -34,3 +34,7 @@ target/
 
 
 /.gradle/
+
+# prevent eclipse from breaking everything
+.classpath
+
