@@ -20,7 +20,7 @@
          </font>
       </Label>
       <TextField fx:id="username" layoutX="342.0" layoutY="264.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter username" />
-      <Button fx:id="logInButton" layoutX="657.0" layoutY="369.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" onAction="#switchToMain" prefHeight="38.0" prefWidth="85.0" text="LOGIN" />
+      <Button fx:id="logInButton" layoutX="657.0" layoutY="369.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" onAction="#login" prefHeight="38.0" prefWidth="85.0" text="LOGIN" />
       <PasswordField fx:id="password" layoutX="342.0" layoutY="319.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter password" />
       <Button fx:id="signUpButton" layoutX="500.0" layoutY="432.0" mnemonicParsing="false" onAction="#switchToSignUp" prefHeight="43.0" prefWidth="101.0" style="-fx-background-color: transparent;" text="Sign Up" textFill="#003bff" underline="true">
          <font>
