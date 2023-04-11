@@ -14,7 +14,7 @@ public class peercordEncryption {
 	private static SecretKey key;
     private static final int DATA_LENGTH = 128;
     
-    public static void init(String pass) throws Exception {
+    public void init(String pass) throws Exception {
         /*KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
         keyGenerator.init(KEY_SIZE);
         key = keyGenerator.generateKey(); //generates a 128 byte key, can be 128, 192, or 256 byte key. */
@@ -26,7 +26,7 @@ public class peercordEncryption {
         
     }
     
-    public static SecretKey getKey() {
+    public SecretKey getKey() {
     	return key;
     }
 }

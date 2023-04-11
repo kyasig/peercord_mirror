@@ -70,10 +70,11 @@ public class TestOtherClient {
 
     }
     public static byte[] encrypt(String data) throws Exception {
-    	peercordEncryption.init("password");
+    	peercordEncryption encrypter = new peercordEncryption();
+    	encrypter.init("password");
         byte[] dataInBytes = data.getBytes();
         Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
-        encryptionCipher.init(Cipher.ENCRYPT_MODE, peercordEncryption.getKey());
+        encryptionCipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
         byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
         return encryptedBytes;
     }
