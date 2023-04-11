@@ -20,7 +20,7 @@ public class SettingSceneController implements Initializable {
     private Button saveButton;
     
     @FXML 
-    private AnchorPane settingAnchor;
+//    private AnchorPane settingAnchor;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {

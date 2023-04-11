@@ -30,26 +30,11 @@ public class mainSceneController implements Initializable {
 	private Parent root;
 	@FXML
 	private Button settingButton;
-	//	@FXML
-	//	private Button closeSettingButton;
 	@FXML
 	private StackPane parentContainer;
 	private boolean pop = false;
 
 
-
-
-	//    @FXML
-	//    public void switchToLogin(ActionEvent e) throws IOException {
-	//    	
-	//    	System.out.println("mainScene switch to login");
-	//		Parent root = FXMLLoader.load(getClass().getResource("/loginScene.fxml"));
-	//		stage = (Stage)((Node)e.getSource()).getScene().getWindow();
-	//		
-	//		scene = new Scene(root);
-	//		stage.setScene(scene);
-	//		stage.show();
-	//	}
 
 	@FXML
 	public void settingPopUp(ActionEvent e) throws IOException {
@@ -60,21 +45,21 @@ public class mainSceneController implements Initializable {
 			parentContainer.getChildren().add(root);
 
 			Timeline timeline = new Timeline();
-			KeyValue kv = new KeyValue (root.translateXProperty(), 350 , Interpolator.EASE_IN);
+			KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
 			KeyFrame kf = new KeyFrame (Duration.seconds(1), kv);
-			timeline.getKeyFrames().add (kf);
+			timeline.getKeyFrames ().add (kf);
 			timeline.play();
 			pop = true;
 			return;
-		}
-		//
+		} 
+		
 		Timeline timeline = new Timeline();
-		KeyValue kv = new KeyValue(root.translateXProperty(), scene.getWidth(), Interpolator.EASE_OUT);
-		KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
-		timeline.getKeyFrames().add(kf);
-		timeline.setOnFinished(event -> parentContainer.getChildren().remove(root));
-		timeline.play();
-		pop = false;
+        KeyValue kv = new KeyValue(root.translateXProperty(), scene.getWidth(), Interpolator.EASE_OUT);
+        KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
+        timeline.getKeyFrames().add(kf);
+        timeline.setOnFinished(event -> parentContainer.getChildren().remove(root));
+        timeline.play();
+        pop = false;
 	}
 
 
@@ -83,6 +68,5 @@ public class mainSceneController implements Initializable {
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
-
 	}
 }
