@@ -8,6 +8,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -43,17 +44,18 @@ public class mainSceneController implements Initializable {
 			scene = settingButton.getScene();
 			root.translateXProperty().set(scene.getWidth()/2);
 			parentContainer.getChildren().add(root);
-
 			Timeline timeline = new Timeline();
 			KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
-			KeyFrame kf = new KeyFrame (Duration.seconds(1), kv);
+			KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
 			timeline.getKeyFrames ().add (kf);
 			timeline.play();
 			pop = true;
+			settingButton.setOnMouseClicked(event -> settingButton.setLayoutX(520));
 			return;
 		} 
 		
 		Timeline timeline = new Timeline();
+		settingButton.setOnMouseClicked(event -> settingButton.setLayoutX(783));
         KeyValue kv = new KeyValue(root.translateXProperty(), scene.getWidth(), Interpolator.EASE_OUT);
         KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
         timeline.getKeyFrames().add(kf);
