@@ -64,7 +64,7 @@ public class TestOtherClient {
         while (true) {
             String in = scanner.nextLine();
             dummyChannel.sendMessage(encrypt(in), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
-                    throwable -> System.out.println("FUCK"));
+                    throwable->throwable.printStackTrace());
         }
 
 
