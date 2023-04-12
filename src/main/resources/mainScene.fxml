@@ -7,35 +7,42 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.mainSceneController">
-  <left>
-    <AnchorPane fx:id="searchAndContacts" minHeight="0.0" minWidth="0.0" prefHeight="400.0" prefWidth="127.0">
-         <children>
-            <Separator layoutX="121.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="7.0" />
-         </children>
-      </AnchorPane>
-  </left>
-   <center>
-    <AnchorPane fx:id="chat" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" BorderPane.alignment="CENTER">
-         <children>
-            <ScrollBar layoutX="848.0" layoutY="70.0" orientation="VERTICAL" prefHeight="446.0" prefWidth="15.0" />
-            <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
-            <TextField layoutX="14.0" layoutY="535.0" prefHeight="40.0" prefWidth="767.0" promptText="Chattt" />
-            <Button layoutX="802.0" layoutY="541.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="54.0" text="Send" />
-            <Separator layoutX="-4.0" layoutY="68.0" prefHeight="0.0" prefWidth="878.0" />
-            <Button fx:id="settingButton" layoutX="783.0" layoutY="27.0" mnemonicParsing="false" onAction="#switchToLogin" text="Setting" />
-          <AnchorPane fx:id="sideMenu" layoutX="541.0" opacity="0.0" prefHeight="606.0" prefWidth="333.0" style="-fx-background-color: gray;" visible="false">
+
+<StackPane fx:id="parentContainer" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.mainSceneController">
+   <children>
+      <BorderPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0">
+        <left>
+          <AnchorPane fx:id="searchAndContacts" minHeight="0.0" minWidth="0.0" prefHeight="400.0" prefWidth="127.0">
                <children>
-                  <Label layoutX="137.0" layoutY="44.0" text="Setting" textFill="WHITE">
-                     <font>
-                        <Font size="19.0" />
-                     </font>
-                  </Label>
+                  <Separator layoutX="121.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="7.0" />
                </children>
-          </AnchorPane>
-         </children>
-      </AnchorPane>
-   </center>
-</BorderPane>
+            </AnchorPane>
+        </left>
+         <center>
+          <AnchorPane fx:id="chat" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" BorderPane.alignment="CENTER">
+               <children>
+                  <ScrollBar layoutX="848.0" layoutY="70.0" orientation="VERTICAL" prefHeight="446.0" prefWidth="15.0" />
+                  <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
+                  <TextField layoutX="14.0" layoutY="535.0" prefHeight="40.0" prefWidth="767.0" promptText="Chattt" />
+                  <Button layoutX="802.0" layoutY="541.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="54.0" text="Send" />
+                  <Separator layoutX="-4.0" layoutY="68.0" prefHeight="0.0" prefWidth="878.0" />
+                  <Button fx:id="settingButton" layoutX="783.0" layoutY="27.0" mnemonicParsing="false" onAction="#settingPopUp" text="Setting" />
+                <AnchorPane fx:id="sideMenu" layoutX="541.0" opacity="0.0" prefHeight="606.0" prefWidth="333.0" style="-fx-background-color: gray;" visible="false">
+                     <children>
+                        <Label layoutX="137.0" layoutY="44.0" text="Setting" textFill="WHITE">
+                           <font>
+                              <Font size="19.0" />
+                           </font>
+                        </Label>
+                        <AnchorPane fx:id="anchorRoot" prefHeight="200.0" prefWidth="200.0" />
+                     </children>
+                </AnchorPane>
+               </children>
+            </AnchorPane>
+         </center>
+      </BorderPane>
+   </children>
+</StackPane>
