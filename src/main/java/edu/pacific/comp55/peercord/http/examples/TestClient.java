@@ -1,6 +1,7 @@
 package edu.pacific.comp55.peercord.http.examples;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
+import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
@@ -10,12 +11,17 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.net.ConnectException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Calendar;
 import java.util.Scanner;
 import java.util.TimeZone;
 import java.util.concurrent.atomic.AtomicReference;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
 
 
 public class TestClient {
@@ -118,7 +124,14 @@ public class TestClient {
                 .flatMap(message ->
                         message.getAuthorAsUser()
                                 .flatMap(user -> {
-                                    System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
+                                    //System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
+                                	System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
+                                	/*try {
+										System.out.println("decrypted message: " + decrypt(message.getContent()));
+									} catch (Exception e) {
+										// TODO Auto-generated catch block
+										e.printStackTrace();
+									}*/
                                     return Mono.empty();
                                 })
                                 .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
@@ -147,5 +160,16 @@ public class TestClient {
         }
 
 
+    }
+    public static String decrypt(byte[] data) throws Exception{
+    	peercordEncryption encrypter = new peercordEncryption();
+    	encrypter.init("password");
+        Cipher cipher = encrypter.getCipher();
+        cipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
+        Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
+        GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), encrypter.getCipher().getIV());
+        decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
+        byte[] decryptedBytes = decryptionCipher.doFinal(data);
+        return new String(decryptedBytes);    	
     }
 }
