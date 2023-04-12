@@ -9,7 +9,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 
 public class SettingSceneController implements Initializable {
-
+    @FXML
+	private Button closeSettingsButton;
+    
     @FXML
     private TextField nameField;
 
@@ -19,7 +21,7 @@ public class SettingSceneController implements Initializable {
     @FXML
     private Button saveButton;
     
-    @FXML 
+//    @FXML 
 //    private AnchorPane settingAnchor;
 
     @Override
