@@ -64,16 +64,17 @@ public class TestOtherClient {
         while (true) {
             String in = scanner.nextLine();
             dummyChannel.sendMessage(encrypt(in), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
-                    throwable -> System.out.println("FUCK"));
+                    throwable->throwable.printStackTrace());
         }
 
 
     }
     public static byte[] encrypt(String data) throws Exception {
-    	peercordEncryption.init("password");
+    	peercordEncryption encrypter = new peercordEncryption();
+    	encrypter.init("password");
         byte[] dataInBytes = data.getBytes();
         Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
-        encryptionCipher.init(Cipher.ENCRYPT_MODE, peercordEncryption.getKey());
+        encryptionCipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
         byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
         return encryptedBytes;
     }
