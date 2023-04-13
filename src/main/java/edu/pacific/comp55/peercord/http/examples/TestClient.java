@@ -16,6 +16,7 @@ import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Calendar;
 import java.util.Scanner;
@@ -182,13 +183,13 @@ public class TestClient {
                         message.getAuthorAsUser()
                                 .flatMap(user -> {
                                     //System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
-                                    System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
-                                    /*try {
+                                    //System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
+                                    try {
 										System.out.println("decrypted message: " + decrypt(message.getContent()));
 									} catch (Exception e) {
 										// TODO Auto-generated catch block
 										e.printStackTrace();
-									}*/
+									}
                                     return Mono.empty();
                                 })
                                 .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
@@ -241,12 +242,13 @@ public class TestClient {
     public static String decrypt(byte[] data) throws Exception{
         peercordEncryption encrypter = new peercordEncryption();
         encrypter.init("password");
-        Cipher cipher = encrypter.getCipher();
-        cipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
+        encrypter.setCipher();
+        byte[] ivHeader = Arrays.copyOfRange(data, 0, 12);
+        byte[] dataReal = Arrays.copyOfRange(data, 12, data.length);
         Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
-        GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), encrypter.getCipher().getIV());
+        GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), ivHeader);
         decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
-        byte[] decryptedBytes = decryptionCipher.doFinal(data);
+        byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
         return new String(decryptedBytes);
     }
 }
