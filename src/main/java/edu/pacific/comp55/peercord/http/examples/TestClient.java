@@ -6,6 +6,8 @@ import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
+import edu.pacific.comp55.peercord.http.api.data.application.Room;
+import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import reactor.core.publisher.Mono;
 
@@ -87,9 +89,64 @@ public class TestClient {
                 .subscribe();
 
 
+        // room creation:
+//        Room room = peerCordClient.createRoom("Testing 123")
+//                .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
+//                .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
+//                .block();
 
-        // note: initialization of a channel this way is not correct
-        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "f6e28dff-207f-476c-89cf-25a5429eff71", Instant.now());
+        // fetching a room: (I will make "get all joined rooms" and "get room members" endpoints or something soon)
+        peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+                .doOnSuccess(
+                        room1 -> {
+                            System.out.println("Successfully fetched room " + room1.getName() + ": " + room1.getDescription());
+                            String ownerName = room1.getOwner()
+                                    .map(User::getUsername)
+                                    .onErrorReturn("(unable to fetch user)")
+                                    .block();
+                            System.out.println("it is owned by " + ownerName);
+                        }
+                )
+                .doOnError(
+                        t -> System.out.println("Unable to find room: " + t.getMessage())
+                )
+                .block();
+
+
+        // test room: d003332a-a89c-4d94-a8a1-045113c8b297
+        Room testroom = peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297").block();
+        Channel testChannel = testroom.getChannel().block();
+        // note: it's recommended to not use ".block" for this, especially in the GUI. Doing so may lock up the whole program while waiting for something insignificant in the background.
+        // instead use "subscribe" and add "doOnSuccess" and/or "doOnError" statements, as it will not have to wait for the result before continuing execution
+        // for an example, look at how users are fetched above.
+
+
+        // you can also just jump straight to the channel using flatmap like so:
+        testChannel = peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+                .flatMap(Room::getChannel)
+                .block();
+
+        // you can even output and discard information like this:
+
+        testChannel = peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+                // room
+                .doOnSuccess(room -> {
+                    System.out.println("Room: " + room.getName());
+
+                    // get the owner
+                    String ownerName = room.getOwner().map(User::getUsername).blockOptional().orElse("Unable to fetch user");
+                    System.out.println("owned by: " + ownerName);
+                })
+                .doOnError(
+                        throwable -> System.out.println("Failed to get room: " + throwable.getMessage()))
+                // channel
+                .flatMap(Room::getChannel)
+                .doOnSuccess(
+                        channel -> System.out.println("Got the room's channel: " + channel.getUuid()))
+                .doOnError(
+                        throwable -> System.out.println("Failed to get the room's channel: " + throwable.getMessage()))
+                .blockOptional()
+                .orElseThrow();
 
 
 //        System.out.println("Messages before timestamp:");
@@ -120,13 +177,13 @@ public class TestClient {
 
 
         System.out.println("Getting latest messages:");
-        dummyChannel.getLatestMessages(20)
+        testChannel.getLatestMessages(20)
                 .flatMap(message ->
                         message.getAuthorAsUser()
                                 .flatMap(user -> {
                                     //System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
-                                	System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
-                                	/*try {
+                                    System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
+                                    /*try {
 										System.out.println("decrypted message: " + decrypt(message.getContent()));
 									} catch (Exception e) {
 										// TODO Auto-generated catch block
@@ -140,8 +197,28 @@ public class TestClient {
                 .blockLast();
 
         System.out.println("Checking for new messages:");
-        AtomicReference<Message> latestMessage = new AtomicReference<>(dummyChannel.getLatestMessages(1).blockLast());
+        AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
         System.out.println(latestMessage.get());
+
+        // check for first message, since there can be no latest message without an initial message
+        while (latestMessage.get() == null) {
+            testChannel.getMessagesAroundTimestamp(20, testChannel.getTimestamp(), false)
+                    .doOnNext(
+                            msg -> {
+                                latestMessage.set(msg);
+
+                                msg.getAuthorAsUser().subscribe(
+                                        user -> System.out.println(msg.getTimestamp() + " " + user.getUsername() + ": " + new String(msg.getContent())),
+                                        throwable -> System.out.println(msg.getTimestamp() + " (unable to fetch user): " + new String(msg.getContent()))
+                                );
+                            })
+                    .doOnError(throwable -> System.out.println("failed to load messages"))
+                    .then(Mono.delay(Duration.ofMillis(1000)))
+                    .block();
+        }
+
+        // check for messages after the latest known message.
+        // this shows the utility of the "getMessagesAfterThisOne" function
         while (true) {
             latestMessage.get().getMessagesAfterThisOne(20)
                     .doOnNext(
@@ -162,14 +239,14 @@ public class TestClient {
 
     }
     public static String decrypt(byte[] data) throws Exception{
-    	peercordEncryption encrypter = new peercordEncryption();
-    	encrypter.init("password");
+        peercordEncryption encrypter = new peercordEncryption();
+        encrypter.init("password");
         Cipher cipher = encrypter.getCipher();
         cipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
         Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), encrypter.getCipher().getIV());
         decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
         byte[] decryptedBytes = decryptionCipher.doFinal(data);
-        return new String(decryptedBytes);    	
+        return new String(decryptedBytes);
     }
 }

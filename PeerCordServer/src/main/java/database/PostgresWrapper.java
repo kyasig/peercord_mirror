@@ -2,6 +2,7 @@ package database;
 
 import com.google.gson.Gson;
 import data.GlobalConstants;
+import database.data.Room;
 import database.data.Account;
 import database.data.Message;
 import database.data.SecuredToken;
@@ -9,10 +10,8 @@ import database.data.User;
 import exception.ServerException;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HexFormat;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static data.ServerConfig.config;
 
@@ -181,6 +180,42 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
         }
     }
 
+
+
+    private Room parseFullRoomFromResult(ResultSet resultSet) throws SQLException {
+        return new Room(
+                resultSet.getString("uuid"),
+                resultSet.getString("name"),
+                resultSet.getString("description"),
+                resultSet.getString("icon"),
+                resultSet.getString("owner"),
+                resultSet.getTimestamp("creation").toInstant(),
+                null,
+                Arrays.stream((UUID[]) resultSet.getArray("members").getArray())
+                        .map(UUID::toString)
+                        .toList()
+                        .toArray(new String[0])
+        );
+    }
+
+    @Override
+    public Room getRoomByUUID(String uuid) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM rooms WHERE uuid = ?::uuid LIMIT 1");
+            stmt.setString(1, uuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // room uuids are unique
+            if (resultSet.next()) {
+                return parseFullRoomFromResult(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
     private Message parseFullMessageFromResult(ResultSet resultSet) throws SQLException {
         return new Message(
                 resultSet.getString("uuid"),
@@ -283,6 +318,25 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
             stmt.setString(3, user.icon());
             stmt.setString(4, user.about());
             stmt.setTimestamp(5, Timestamp.from(user.timestamp()));
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean addRoom(Room room) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO rooms (uuid, name, description, icon, owner, creation, members)" +
+                    "VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, array_append('{}', ?::uuid))");
+            stmt.setString(1, room.uuid());
+            stmt.setString(2, room.name());
+            stmt.setString(3, room.description());
+            stmt.setString(4, room.icon());
+            stmt.setString(5, room.owner());
+            stmt.setTimestamp(6, Timestamp.from(room.creation()));
+            stmt.setString(7, room.owner());
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {

@@ -10,10 +10,9 @@ import java.util.Arrays;
 import java.util.Base64;
 
 public class Channel extends PeerCordObject {
-    private String uuid;
-    private String room_uuid;
-    private Instant timestamp;
-    // todo: this is a dummy class for the prototype
+    private final String uuid;
+    private final String room_uuid;
+    private final Instant timestamp;
 
 
     public Channel(PeerCordClient peerCordClient, String uuid, String room_uuid, Instant timestamp) {
@@ -21,6 +20,18 @@ public class Channel extends PeerCordObject {
         this.uuid = uuid;
         this.room_uuid = room_uuid;
         this.timestamp = timestamp;
+    }
+
+    public String getUuid() {
+        return uuid;
+    }
+
+    public String getRoom_uuid() {
+        return room_uuid;
+    }
+
+    public Instant getTimestamp() {
+        return timestamp;
     }
 
     // todo: attachment array
