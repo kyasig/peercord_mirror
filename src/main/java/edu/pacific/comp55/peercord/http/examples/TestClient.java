@@ -178,6 +178,7 @@ public class TestClient {
 
 
         System.out.println("Getting latest messages:");
+        peercordEncryption encrypter = new peercordEncryption();
         testChannel.getLatestMessages(20)
                 .flatMap(message ->
                         message.getAuthorAsUser()
@@ -185,7 +186,7 @@ public class TestClient {
                                     //System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
                                     //System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
                                     try {
-										System.out.println("decrypted message: " + decrypt(message.getContent()));
+										System.out.println("decrypted message: " + encrypter.decrypt(message.getContent(),message.getAuthor()));
 									} catch (Exception e) {
 										// TODO Auto-generated catch block
 										e.printStackTrace();
@@ -239,7 +240,7 @@ public class TestClient {
 
 
     }
-    public static String decrypt(byte[] data) throws Exception{
+    /*public static String decrypt(byte[] data) throws Exception{
         peercordEncryption encrypter = new peercordEncryption();
         encrypter.init("password");
         encrypter.setCipher();
@@ -250,5 +251,5 @@ public class TestClient {
         decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
         byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
         return new String(decryptedBytes);
-    }
+    }*/
 }
