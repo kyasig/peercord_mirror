@@ -1,17 +1,28 @@
 package edu.pacific.comp55.starter;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
+
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
 
 public class SettingSceneController implements Initializable {
-    @FXML
-	private Button closeSettingsButton;
-    
+
     @FXML
     private TextField nameField;
 
@@ -21,8 +32,16 @@ public class SettingSceneController implements Initializable {
     @FXML
     private Button saveButton;
     
-//    @FXML 
-//    private AnchorPane settingAnchor;
+    @FXML
+    private PasswordField pwField;
+    
+    @FXML
+    private PasswordField repwField;
+    
+    @FXML
+    private Button settingCloseButton;
+    
+    
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -33,5 +52,20 @@ public class SettingSceneController implements Initializable {
     public void saveSettings() {
         // Perform actions on save button click
     }
+    
+    @FXML
+	public void settingClose(ActionEvent e) throws IOException {
+//		Parent root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
+		Scene scene = settingCloseButton.getScene();
+		StackPane parentContainer = (StackPane) scene.getFocusOwner().getParent().getParent();
+		parentContainer.translateXProperty().set(scene.getWidth()/2);
+//		parentContainer.getChildren().add(parentContainer);
+		Timeline timeline = new Timeline();
+        KeyValue kv = new KeyValue(parentContainer.translateXProperty(), scene.getWidth(), Interpolator.EASE_OUT);
+        KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
+        timeline.getKeyFrames().add(kf);
+        timeline.setOnFinished(event -> parentContainer.getChildren().remove(parentContainer));
+        timeline.play();
+	}
 
 }
