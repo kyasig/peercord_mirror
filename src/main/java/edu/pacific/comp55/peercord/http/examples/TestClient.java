@@ -184,21 +184,11 @@ public class TestClient {
                 .flatMap(message ->
                         message.getAuthorAsUser()
                                 .flatMap(user -> {
-<<<<<<< HEAD
-                                    //System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
-                                    //System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
-                                    try {
-										System.out.println("decrypted message: " + encrypter.decrypt(message.getContent(),message.getAuthor()));
-									} catch (Exception e) {
-										// TODO Auto-generated catch block
-										e.printStackTrace();
-									}
-=======
                                     String messageContent;
 
                                     if (message.getEncryption() == EncryptionType.AES.ordinal()) {
                                         try {
-                                            messageContent = decrypt(message.getContent());
+                                            messageContent = encrypter.decrypt(message.getContent(), message.getAuthor());
                                         } catch (Exception e) {
                                             messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
                                         }
@@ -209,7 +199,6 @@ public class TestClient {
                                     }
 
                                     System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + messageContent);
->>>>>>> branch 'main' of https://github.com/comp55/final-project-peercord.git
                                     return Mono.empty();
                                 })
                                 .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
@@ -234,7 +223,7 @@ public class TestClient {
 
                                             if (msg.getEncryption() == EncryptionType.AES.ordinal()) {
                                                 try {
-                                                    messageContent = decrypt(msg.getContent());
+                                                    messageContent = encrypter.decrypt(msg.getContent(), msg.getAuthor());
                                                 } catch (Exception e) {
                                                     messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
                                                 }
@@ -269,7 +258,7 @@ public class TestClient {
 
                                             if (msg.getEncryption() == EncryptionType.AES.ordinal()) {
                                                 try {
-                                                    messageContent = decrypt(msg.getContent());
+                                                    messageContent = encrypter.decrypt(msg.getContent(), msg.getAuthor());
                                                 } catch (Exception e) {
                                                     messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
                                                 }
