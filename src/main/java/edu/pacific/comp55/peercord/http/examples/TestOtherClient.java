@@ -6,6 +6,7 @@ import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
+import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 
 import java.net.ConnectException;
@@ -20,9 +21,6 @@ public class TestOtherClient {
         PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
                 .setApiHostname("http://localhost:8081");
         PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, PeerCordStoredData.getDefault());
-
-        // note: initialization of a channel this way is not recommended
-        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "d003332a-a89c-4d94-a8a1-045113c8b297", Instant.now());
 
         System.out.println("checking logged in status");
         boolean loggedIn = peerCordClient.isLoggedIn()
@@ -59,11 +57,14 @@ public class TestOtherClient {
 
         }
 
-        //todo: fix enum
+        Channel testChannel = peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+                .flatMap(Room::getChannel)
+                .block();
+
         Scanner scanner = new Scanner(System.in);
         while (true) {
             String in = scanner.nextLine();
-            dummyChannel.sendMessage(encrypt(in), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
+            testChannel.sendMessage(encrypt(in), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
                     throwable->throwable.printStackTrace());
         }
 
