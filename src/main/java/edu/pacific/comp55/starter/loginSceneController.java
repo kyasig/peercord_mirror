@@ -58,7 +58,7 @@ public class loginSceneController {
     
     //implementing login
     @FXML
-    public void login(ActionEvent event) {
+    public void login(ActionEvent event){
 		PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
                 .setApiHostname("http://localhost:8081");
         PeerCordStoredData defaultData = PeerCordStoredData

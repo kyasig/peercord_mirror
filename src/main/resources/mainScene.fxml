@@ -21,7 +21,7 @@
             </AnchorPane>
         </left>
          <center>
-          <AnchorPane fx:id="chat" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" style="-fx-background-color: #ffffff;" BorderPane.alignment="CENTER">
+          <AnchorPane fx:id="chat" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" style="-fx-background-color: #ffffff#e6effa;" BorderPane.alignment="CENTER">
                <children>
                   <ScrollBar layoutX="848.0" layoutY="70.0" orientation="VERTICAL" prefHeight="446.0" prefWidth="15.0" />
                   <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
