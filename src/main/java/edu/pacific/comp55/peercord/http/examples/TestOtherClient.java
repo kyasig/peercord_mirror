@@ -62,26 +62,16 @@ public class TestOtherClient {
                 .block();
 
         Scanner scanner = new Scanner(System.in);
+        peercordEncryption encrypter = new peercordEncryption();
         while (true) {
             String in = scanner.nextLine();
-            testChannel.sendMessage(encrypt(in), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
+            testChannel.sendMessage(encrypter.encrypt(in, peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(message -> System.out.println("sent " + message.getTimestamp()),
                     throwable->throwable.printStackTrace());
         }
 
 
     }
-    public static byte[] encrypt(String data) throws Exception {
-    	peercordEncryption encrypter = new peercordEncryption();
-    	encrypter.init("password");
-        byte[] dataInBytes = data.getBytes();
-        Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
-        encryptionCipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
-        byte[] cipherText = encryptionCipher.doFinal(dataInBytes);
-        
-        byte[] encrypted = new byte[12 + cipherText.length];
-        System.arraycopy(encryptionCipher.getIV(), 0, encrypted, 0, 12);
-        System.arraycopy(cipherText, 0, encrypted, 12, cipherText.length);
-        //byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
-        return encrypted;
-    }
+
+    
+    
 }
