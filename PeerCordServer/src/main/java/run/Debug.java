@@ -35,6 +35,7 @@ public class Debug {
         stmt.executeUpdate("DROP TABLE IF EXISTS USERS CASCADE;");
         stmt.executeUpdate("DROP TABLE IF EXISTS ACCOUNTS CASCADE;");
         stmt.executeUpdate("DROP TABLE IF EXISTS MESSAGES CASCADE;");
+        stmt.executeUpdate("DROP TABLE IF EXISTS ROOMS CASCADE;");
 
 
         System.out.println("Dropping Types");
@@ -67,13 +68,22 @@ public class Debug {
                         " friends   uuid[2000]   NOT NULL," +
                         " tokens   token[100]   NOT NULL)");
 
-
+        stmt.executeUpdate(
+                "CREATE TABLE ROOMS " +
+                        "(uuid   uuid   UNIQUE   PRIMARY KEY   NOT NULL," +
+                        " name   varchar(32)   NOT NULL," +
+                        " description   varchar(4096)   NOT NULL," +
+                        " icon   text   NOT NULL," +
+                        " owner   uuid   NOT NULL   REFERENCES USERS (uuid)," +
+                        " creation   timestamp   NOT NULL," +
+//                        " channels   uuid[100]   NOT NULL," +
+                        " members   uuid[]   NOT NULL)");
 
         stmt.executeUpdate(
                 "CREATE TABLE MESSAGES " +
                         "(uuid   uuid   NOT NULL," +
                         " channel   uuid   NOT NULL," +
-                        " room   uuid   NOT NULL," +
+                        " room   uuid   NOT NULL     REFERENCES ROOMS (uuid)," +
                         " author   uuid   NOT NULL   REFERENCES USERS (uuid)," +
                         " content   bytea   NOT NULL," +
                         " encryption   int2   NOT NULL," +
@@ -248,10 +258,11 @@ public class Debug {
 
     public static void main(String[] args) throws Throwable {
         load();
-        prepareCleanDebuggingEnvironment();
-        createTestUser("billy", "billy@iwillskullfuckthomasjefferson.com", "very-s3cure");
-        createTestUser("bob", "bob@iwillskullfuckthomasjefferson.com", "very-s3cure");
-        createTestUser("joe", "joe@iwillskullfuckthomasjefferson.com", "very-s3cure");
+//        prepareCleanDebuggingEnvironment();
+//        createTestUser("billy", "billy@iwillskullfuckthomasjefferson.com", "very-s3cure");
+//        createTestUser("bob", "bob@iwillskullfuckthomasjefferson.com", "very-s3cure");
+//        createTestUser("joe", "joe@iwillskullfuckthomasjefferson.com", "very-s3cure");
+//        createTestUser("joe2", "joe2@iwillskullfuckthomasjefferson.com", "very-s3cure");
 
 
         Connection c = connect();

@@ -22,7 +22,7 @@ public class TestOtherClient {
         PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, PeerCordStoredData.getDefault());
 
         // note: initialization of a channel this way is not recommended
-        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "f6e28dff-207f-476c-89cf-25a5429eff71", Instant.now());
+        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "d003332a-a89c-4d94-a8a1-045113c8b297", Instant.now());
 
         System.out.println("checking logged in status");
         boolean loggedIn = peerCordClient.isLoggedIn()

@@ -5,6 +5,7 @@ import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
+import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import reactor.core.publisher.Mono;
 
@@ -81,9 +82,32 @@ public class TestClient {
                 .subscribe();
 
 
+        // room creation:
+//        Room room = peerCordClient.createRoom("Testing 123")
+//                .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
+//                .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
+//                .block();
+
+        // fetching a room: (I will make "get all joined rooms" and "get room members" endpoints or something soon)
+        peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+                .doOnSuccess(
+                        room1 -> {
+                            System.out.println("Successfully fetched room " + room1.getName() + ": " + room1.getDescription());
+                            String ownerName = room1.getOwner()
+                                    .map(User::getUsername)
+                                    .onErrorReturn("(unable to fetch user)")
+                                    .block();
+                            System.out.println("it is owned by " + ownerName);
+                        }
+                )
+                .doOnError(
+                        t -> System.out.println("Unable to find room: " + t.getMessage())
+                )
+                .block();
+
 
         // note: initialization of a channel this way is not correct
-        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "f6e28dff-207f-476c-89cf-25a5429eff71", Instant.now());
+        Channel dummyChannel = new Channel(peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "d003332a-a89c-4d94-a8a1-045113c8b297", Instant.now());
 
 
 //        System.out.println("Messages before timestamp:");
