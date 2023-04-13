@@ -33,35 +33,21 @@ public class mainSceneController implements Initializable {
 	private Button settingButton;
 	@FXML
 	private StackPane parentContainer;
-	private boolean pop = false;
 
 
 
 	@FXML
 	public void settingPopUp(ActionEvent e) throws IOException {
-		if (pop == false) {
-			root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
-			scene = settingButton.getScene();
-			root.translateXProperty().set(scene.getWidth()/2);
-			parentContainer.getChildren().add(root);
-			Timeline timeline = new Timeline();
-			KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
-			KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
-			timeline.getKeyFrames ().add (kf);
-			timeline.play();
-			pop = true;
-			settingButton.setOnMouseClicked(event -> settingButton.setLayoutX(520));
-			return;
-		} 
-		
+		root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
+		scene = settingButton.getScene();
+		root.translateXProperty().set(scene.getWidth()/2);
+		parentContainer.getChildren().add(root);
 		Timeline timeline = new Timeline();
-		settingButton.setOnMouseClicked(event -> settingButton.setLayoutX(783));
-        KeyValue kv = new KeyValue(root.translateXProperty(), scene.getWidth(), Interpolator.EASE_OUT);
-        KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
-        timeline.getKeyFrames().add(kf);
-        timeline.setOnFinished(event -> parentContainer.getChildren().remove(root));
-        timeline.play();
-        pop = false;
+		KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
+		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
+		timeline.getKeyFrames ().add (kf);
+		timeline.play();
+		return;
 	}
 
 
