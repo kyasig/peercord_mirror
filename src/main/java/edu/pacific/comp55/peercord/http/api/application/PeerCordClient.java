@@ -4,6 +4,7 @@ import edu.pacific.comp55.peercord.http.api.cache.ClientCache;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.ResponseStatus;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
+import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiAuthRequestsV1;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiRequest;
@@ -81,6 +82,42 @@ public class PeerCordClient {
                 ApiRequestsV1.UserGetResponseContent.class)
                 .map(r -> r.toUser(this))
                 .doOnNext(clientCache::insertCache)
+                .checkpoint();
+    }
+
+
+    /**
+     * Gets a room based on its uuid. In the future, the user will have to be in the room to get it
+     */
+    public Mono<Room> getRoomByUuid(String roomUuid) {
+        ApiRequestsV1.RoomGetRequestContent req =
+                new ApiRequestsV1
+                        .RoomGetRequestContent()
+                        .setUuid(roomUuid);
+        return doAsyncApiRequest(
+                "/api/v1/room",
+                "GET",
+                req,
+                ApiRequestsV1.RoomGetResponseContent.class)
+                .map(r -> r.toRoom(this, req))
+                .checkpoint();
+    }
+
+
+    /**
+     * create a room
+     */
+    public Mono<Room> createRoom(String name) {
+        ApiRequestsV1.RoomPostRequestContent req =
+                new ApiRequestsV1
+                        .RoomPostRequestContent()
+                        .setName(name);
+        return doAsyncApiRequest(
+                "/api/v1/room",
+                "POST",
+                req,
+                ApiRequestsV1.RoomPostResponseContent.class)
+                .map(r -> r.toRoom(this, req))
                 .checkpoint();
     }
 

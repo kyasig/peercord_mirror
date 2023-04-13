@@ -2,6 +2,7 @@ package edu.pacific.comp55.peercord.http.api.data.request;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
+import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.data.response.ApiSuccessResponse;
 
@@ -79,6 +80,99 @@ public class ApiRequestsV1 {
 
         public User toUser(PeerCordClient client) {
             return new User(client, uuid, username, icon, about, Instant.ofEpochSecond(timestamp));
+        }
+    }
+
+
+
+    // /api/v1/room
+    // GET
+    public static class RoomGetRequestContent extends ApiRequest {
+        private String uuid;
+
+        public RoomGetRequestContent() {
+
+        }
+
+        public String getUuid() {
+            return uuid;
+        }
+
+        public RoomGetRequestContent setUuid(String uuid) {
+            this.uuid = uuid;
+            return this;
+        }
+    }
+
+    public static class RoomGetResponseContent extends ApiSuccessResponse {
+        private final String name;
+        private final String description;
+        private final String icon;
+        private final String owner;
+        private final long creation;
+
+        public RoomGetResponseContent(String name, String description, String icon, String owner, long creation) {
+            this.name = name;
+            this.description = description;
+            this.icon = icon;
+            this.owner = owner;
+            this.creation = creation;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getIcon() {
+            return icon;
+        }
+
+        public String getOwner() {
+            return owner;
+        }
+
+        public long getCreation() {
+            return creation;
+        }
+
+        public Room toRoom(PeerCordClient client, RoomGetRequestContent request) {
+            return new Room(client, request.uuid, name, description, icon, owner, Instant.ofEpochSecond(creation));
+        }
+    }
+
+    // POST
+    public static class RoomPostRequestContent extends ApiRequest {
+        private String name;
+
+        public RoomPostRequestContent() {
+
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public RoomPostRequestContent setName(String name) {
+            this.name = name;
+            return this;
+        }
+    }
+
+    public static class RoomPostResponseContent extends ApiSuccessResponse {
+        private final String uuid;
+        private final long creation;
+
+        public RoomPostResponseContent(String uuid, long creation) {
+            this.uuid = uuid;
+            this.creation = creation;
+        }
+
+        public Room toRoom(PeerCordClient client, RoomPostRequestContent request) {
+            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation));
         }
     }
 

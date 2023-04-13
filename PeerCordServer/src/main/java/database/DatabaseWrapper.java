@@ -1,5 +1,6 @@
 package database;
 
+import database.data.Room;
 import database.data.Account;
 import database.data.Message;
 import database.data.SecuredToken;
@@ -26,12 +27,11 @@ public interface DatabaseWrapper extends AutoCloseable {
     Account getAccountByUUID(String uuid) throws ServerException;
     User getUserByUsername(String username) throws ServerException;
     User getUserByUUID(String uuid) throws ServerException;
+    Room getRoomByUUID(String uuid) throws ServerException;
 
     // messages
     List<Message> getRecentMessagesInChannel(String room_uuid, String channel_uuid, int limit) throws ServerException;
     List<Message> getMessagesInChannelAroundTimestamp(String room_uuid, String channel_uuid, long timestamp, int limit, boolean before) throws ServerException;
-
-
 
 
     // add
@@ -42,6 +42,8 @@ public interface DatabaseWrapper extends AutoCloseable {
     boolean addAccount(Account account) throws ServerException;
 
     boolean addUser(User user) throws ServerException;
+
+    boolean addRoom(Room room) throws ServerException;
 
     // messages
     boolean addMessage(Message message) throws ServerException;
