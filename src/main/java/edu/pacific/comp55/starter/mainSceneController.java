@@ -18,6 +18,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -33,6 +34,13 @@ public class mainSceneController implements Initializable {
 	private Button settingButton;
 	@FXML
 	private StackPane parentContainer;
+	@FXML
+	private TextField chatInputTxt;
+	@FXML
+	private TextArea chatTextArea;
+	@FXML
+	private Button sendMessButton;
+	
 
 
 
@@ -49,6 +57,20 @@ public class mainSceneController implements Initializable {
 		timeline.play();
 		return;
 	}
+	
+	public void showMess(String mes) {
+		chatTextArea.setEditable(false);
+		chatTextArea.appendText(mes + "\n");
+		chatInputTxt.setText("");
+	}
+	
+	@FXML
+	public void sendingMessage(ActionEvent e) {
+		
+		sendMessButton.setOnMouseClicked(event -> showMess(chatInputTxt.getText()));
+		
+	}
+	
 
 
 
@@ -56,5 +78,6 @@ public class mainSceneController implements Initializable {
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
+		chatTextArea.setEditable(false);
 	}
 }
