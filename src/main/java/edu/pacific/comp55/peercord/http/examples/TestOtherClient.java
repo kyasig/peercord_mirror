@@ -76,7 +76,12 @@ public class TestOtherClient {
         byte[] dataInBytes = data.getBytes();
         Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         encryptionCipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
-        byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
-        return encryptedBytes;
+        byte[] cipherText = encryptionCipher.doFinal(dataInBytes);
+        
+        byte[] encrypted = new byte[12 + cipherText.length];
+        System.arraycopy(encryptionCipher.getIV(), 0, encrypted, 0, 12);
+        System.arraycopy(cipherText, 0, encrypted, 12, cipherText.length);
+        //byte[] encryptedBytes = encryptionCipher.doFinal(dataInBytes);
+        return encrypted;
     }
 }

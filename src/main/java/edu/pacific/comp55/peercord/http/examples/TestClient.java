@@ -2,6 +2,7 @@ package edu.pacific.comp55.peercord.http.examples;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
+import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
@@ -16,6 +17,7 @@ import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Calendar;
 import java.util.Scanner;
@@ -33,8 +35,8 @@ public class TestClient {
                 .setApiHostname("http://localhost:8081");
         PeerCordStoredData defaultData = PeerCordStoredData
                 .getDefault()
-                .setAccountUuid("15209140-1961-4dcd-8b7f-5b7d7e41c675")
-                .setAuthenticationToken("MTUyMDkxNDAtMTk2MS00ZGNkLThiN2YtNWI3ZDdlNDFjNjc1.MTY3Nzg5MTAwNA==.MDhmNDEwZDUtZjc0OS00NmVjLTliZDItODUyMzE0MmZjNjQw");
+                .setAccountUuid("524fd248-6e22-4b29-bd1b-af5e76f12eff")
+                .setAuthenticationToken("NTI0ZmQyNDgtNmUyMi00YjI5LWJkMWItYWY1ZTc2ZjEyZWZm.MTY4MTM0OTUxOA==.NjNlOTJmMGUtNGE0MC00MjgwLWFkNTYtNWMxZWYxNGEzYTgw");
         PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, defaultData);
         Calendar.getInstance(TimeZone.getDefault()).get(Calendar.YEAR);
         System.out.println("checking logged in status");
@@ -181,14 +183,21 @@ public class TestClient {
                 .flatMap(message ->
                         message.getAuthorAsUser()
                                 .flatMap(user -> {
-                                    //System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + new String(message.getContent()));
-                                    System.out.println("content: " + new String(message.getContent(), StandardCharsets.UTF_8));
-                                    /*try {
-										System.out.println("decrypted message: " + decrypt(message.getContent()));
-									} catch (Exception e) {
-										// TODO Auto-generated catch block
-										e.printStackTrace();
-									}*/
+                                    String messageContent;
+
+                                    if (message.getEncryption() == EncryptionType.AES.ordinal()) {
+                                        try {
+                                            messageContent = decrypt(message.getContent());
+                                        } catch (Exception e) {
+                                            messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
+                                        }
+                                    } else if (message.getEncryption() == EncryptionType.NO_ENCRYPTION.ordinal()) {
+                                        messageContent = new String(message.getContent(), StandardCharsets.UTF_8);
+                                    } else {
+                                        messageContent = "[[[ Failed to decrypt - message uses unsupported encryption type, you may need to update your client ]]]";
+                                    }
+
+                                    System.out.println(message.getTimestamp() + " " + user.getUsername() + ": " + messageContent);
                                     return Mono.empty();
                                 })
                                 .onErrorContinue((throwable, o) -> System.out.println(o + "Failed to get user: " + throwable.getMessage())))
@@ -208,7 +217,23 @@ public class TestClient {
                                 latestMessage.set(msg);
 
                                 msg.getAuthorAsUser().subscribe(
-                                        user -> System.out.println(msg.getTimestamp() + " " + user.getUsername() + ": " + new String(msg.getContent())),
+                                        user -> {
+                                            String messageContent;
+
+                                            if (msg.getEncryption() == EncryptionType.AES.ordinal()) {
+                                                try {
+                                                    messageContent = decrypt(msg.getContent());
+                                                } catch (Exception e) {
+                                                    messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
+                                                }
+                                            } else if (msg.getEncryption() == EncryptionType.NO_ENCRYPTION.ordinal()) {
+                                                messageContent = new String(msg.getContent(), StandardCharsets.UTF_8);
+                                            } else {
+                                                messageContent = "[[[ Failed to decrypt - message uses unsupported encryption type, you may need to update your client ]]]";
+                                            }
+
+                                            System.out.println(msg.getTimestamp() + " " + user.getUsername() + ": " + messageContent);
+                                        },
                                         throwable -> System.out.println(msg.getTimestamp() + " (unable to fetch user): " + new String(msg.getContent()))
                                 );
                             })
@@ -227,7 +252,23 @@ public class TestClient {
                                 latestMessage.set(msg);
 
                                 msg.getAuthorAsUser().subscribe(
-                                        user -> System.out.println(msg.getTimestamp() + " " + user.getUsername() + ": " + new String(msg.getContent())),
+                                        user -> {
+                                            String messageContent;
+
+                                            if (msg.getEncryption() == EncryptionType.AES.ordinal()) {
+                                                try {
+                                                    messageContent = decrypt(msg.getContent());
+                                                } catch (Exception e) {
+                                                    messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
+                                                }
+                                            } else if (msg.getEncryption() == EncryptionType.NO_ENCRYPTION.ordinal()) {
+                                                messageContent = new String(msg.getContent(), StandardCharsets.UTF_8);
+                                            } else {
+                                                messageContent = "[[[ Failed to decrypt - message uses unsupported encryption type, you may need to update your client ]]]";
+                                            }
+
+                                            System.out.println(msg.getTimestamp() + " " + user.getUsername() + ": " + messageContent);
+                                        },
                                         throwable -> System.out.println(msg.getTimestamp() + " (unable to fetch user): " + new String(msg.getContent()))
                                 );
                             })
@@ -241,12 +282,13 @@ public class TestClient {
     public static String decrypt(byte[] data) throws Exception{
         peercordEncryption encrypter = new peercordEncryption();
         encrypter.init("password");
-        Cipher cipher = encrypter.getCipher();
-        cipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
+        encrypter.setCipher();
+        byte[] ivHeader = Arrays.copyOfRange(data, 0, 12);
+        byte[] dataReal = Arrays.copyOfRange(data, 12, data.length);
         Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
-        GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), encrypter.getCipher().getIV());
+        GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), ivHeader);
         decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
-        byte[] decryptedBytes = decryptionCipher.doFinal(data);
+        byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
         return new String(decryptedBytes);
     }
 }
