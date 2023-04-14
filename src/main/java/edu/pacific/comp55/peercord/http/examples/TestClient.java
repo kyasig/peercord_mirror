@@ -179,6 +179,7 @@ public class TestClient {
 
 
         System.out.println("Getting latest messages:");
+        peercordEncryption encrypter = new peercordEncryption();
         testChannel.getLatestMessages(20)
                 .flatMap(message ->
                         message.getAuthorAsUser()
@@ -187,7 +188,7 @@ public class TestClient {
 
                                     if (message.getEncryption() == EncryptionType.AES.ordinal()) {
                                         try {
-                                            messageContent = decrypt(message.getContent());
+                                            messageContent = encrypter.decrypt(message.getContent(), message.getAuthor());
                                         } catch (Exception e) {
                                             messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
                                         }
@@ -222,7 +223,7 @@ public class TestClient {
 
                                             if (msg.getEncryption() == EncryptionType.AES.ordinal()) {
                                                 try {
-                                                    messageContent = decrypt(msg.getContent());
+                                                    messageContent = encrypter.decrypt(msg.getContent(), msg.getAuthor());
                                                 } catch (Exception e) {
                                                     messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
                                                 }
@@ -257,7 +258,7 @@ public class TestClient {
 
                                             if (msg.getEncryption() == EncryptionType.AES.ordinal()) {
                                                 try {
-                                                    messageContent = decrypt(msg.getContent());
+                                                    messageContent = encrypter.decrypt(msg.getContent(), msg.getAuthor());
                                                 } catch (Exception e) {
                                                     messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
                                                 }
@@ -279,7 +280,7 @@ public class TestClient {
 
 
     }
-    public static String decrypt(byte[] data) throws Exception{
+    /*public static String decrypt(byte[] data) throws Exception{
         peercordEncryption encrypter = new peercordEncryption();
         encrypter.init("password");
         encrypter.setCipher();
@@ -290,5 +291,5 @@ public class TestClient {
         decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
         byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
         return new String(decryptedBytes);
-    }
+    }*/
 }

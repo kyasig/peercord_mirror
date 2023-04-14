@@ -63,9 +63,19 @@ public class loginSceneController {
     
     //implementing login
     @FXML
-    public void login(ActionEvent event) {
-    	
-    	boolean loggedIn = Main.peerCordClient.isLoggedIn()
+
+
+    public void login(ActionEvent event){
+		PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
+                .setApiHostname("http://localhost:8081");
+        PeerCordStoredData defaultData = PeerCordStoredData
+                .getDefault()
+                .setAccountUuid("15209140-1961-4dcd-8b7f-5b7d7e41c675")
+                .setAuthenticationToken("MTUyMDkxNDAtMTk2MS00ZGNkLThiN2YtNWI3ZDdlNDFjNjc1.MTY3Nzg5MTAwNA==.MDhmNDEwZDUtZjc0OS00NmVjLTliZDItODUyMzE0MmZjNjQw");
+        PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, defaultData);
+        Calendar.getInstance(TimeZone.getDefault()).get(Calendar.YEAR);
+        System.out.println("checking logged in status");
+        boolean loggedIn = peerCordClient.isLoggedIn()
                 .blockOptional()
                 .orElseThrow()
                 .orElse(false);

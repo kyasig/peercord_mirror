@@ -11,25 +11,23 @@ import javax.crypto.spec.SecretKeySpec;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.KeySpec;
+import java.util.Arrays;
 import java.util.Base64;
 
 public class peercordEncryption {
-	private static SecretKey key;
+	private SecretKey key;
     private final int DATA_LENGTH = 128;
     private Cipher encryptionCipher;
     
-    public void init(String pass) throws Exception {
-        /*KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
-        keyGenerator.init(KEY_SIZE);
-        key = keyGenerator.generateKey(); //generates a 128 byte key, can be 128, 192, or 256 byte key. */
+    public void init(String pass, String salt) throws Exception {
     	SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
     	char[] password = pass.toCharArray();
-		PBEKeySpec thing = new PBEKeySpec(password, "salt".getBytes(), 65536, DATA_LENGTH);
+		PBEKeySpec thing = new PBEKeySpec(password, salt.getBytes(), 65536, DATA_LENGTH);
     	SecretKey tmp = factory.generateSecret(thing);
     	key = new SecretKeySpec(tmp.getEncoded(), "AES");
         
     }
-    
+  
     public SecretKey getKey() {
     	return key;
     }
@@ -43,4 +41,30 @@ public class peercordEncryption {
     	encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
         encryptionCipher.init(Cipher.ENCRYPT_MODE, key);
     }
+    public byte[] encrypt(String data, String salt) throws Exception {
+    	peercordEncryption encrypter = new peercordEncryption();
+    	encrypter.init("password", salt);
+        byte[] dataInBytes = data.getBytes();
+        Cipher encryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
+        encryptionCipher.init(Cipher.ENCRYPT_MODE, encrypter.getKey());
+        byte[] cipherText = encryptionCipher.doFinal(dataInBytes);
+        
+        byte[] encrypted = new byte[12 + cipherText.length];
+        System.arraycopy(encryptionCipher.getIV(), 0, encrypted, 0, 12);
+        System.arraycopy(cipherText, 0, encrypted, 12, cipherText.length);
+        return encrypted;
+    }
+    public String decrypt(byte[] data, String salt) throws Exception{
+    	peercordEncryption encrypter = new peercordEncryption();
+    	encrypter.init("password", salt);
+    	encrypter.setCipher();
+    	byte[] ivHeader = Arrays.copyOfRange(data, 0, 12);
+    	byte[] dataReal = Arrays.copyOfRange(data, 12, data.length);
+    	Cipher decryptionCipher = Cipher.getInstance("AES/GCM/NoPadding");
+    	GCMParameterSpec spec = new GCMParameterSpec(encrypter.getLength(), ivHeader);
+    	decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
+    	byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
+    	return new String(decryptedBytes);
+}
+
 }
