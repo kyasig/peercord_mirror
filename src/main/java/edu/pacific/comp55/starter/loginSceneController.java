@@ -66,16 +66,7 @@ public class loginSceneController {
 
 
     public void login(ActionEvent event){
-		PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
-                .setApiHostname("http://localhost:8081");
-        PeerCordStoredData defaultData = PeerCordStoredData
-                .getDefault()
-                .setAccountUuid("15209140-1961-4dcd-8b7f-5b7d7e41c675")
-                .setAuthenticationToken("MTUyMDkxNDAtMTk2MS00ZGNkLThiN2YtNWI3ZDdlNDFjNjc1.MTY3Nzg5MTAwNA==.MDhmNDEwZDUtZjc0OS00NmVjLTliZDItODUyMzE0MmZjNjQw");
-        PeerCordClient peerCordClient = new PeerCordClient(developmentConfig, defaultData);
-        Calendar.getInstance(TimeZone.getDefault()).get(Calendar.YEAR);
-        System.out.println("checking logged in status");
-        boolean loggedIn = peerCordClient.isLoggedIn()
+    	boolean loggedIn = Main.peerCordClient.isLoggedIn()
                 .blockOptional()
                 .orElseThrow()
                 .orElse(false);
@@ -118,19 +109,14 @@ public class loginSceneController {
                     })
                     .doOnError(t -> {
                         if (t instanceof ApiException e) {
-                        	//Wrong password or username
                             System.out.println("Failed to log in: " + e.getMessage());
                             invalidLabel.setVisible(true);
+                            return;
                         }
                         System.out.println("Unexpected failure while logging in (check your Internet connection)");
                     })
                     .blockOptional();
-       
-//        			System.out.println("Pop up");
-//            		if (success.isEmpty()) {
-//            			
-//            		}
-            		//success.isPresent();
+
         }
        
 
