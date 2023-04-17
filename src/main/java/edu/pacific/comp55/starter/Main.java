@@ -44,7 +44,7 @@ public class Main extends Application {
         Calendar.getInstance(TimeZone.getDefault()).get(Calendar.YEAR);
         System.out.println("checking logged in status");
         
-        
+      
 		launch(args);
 	}
 }

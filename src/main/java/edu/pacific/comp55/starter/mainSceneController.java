@@ -1,10 +1,13 @@
 package edu.pacific.comp55.starter;
+import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.ResourceBundle;
+import javax.swing.Timer;
 import java.util.concurrent.atomic.AtomicReference;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
@@ -39,7 +42,7 @@ import reactor.core.publisher.Mono;
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 
 
-public class mainSceneController implements Initializable {
+public class mainSceneController implements Initializable, ActionListener {
     Channel testChannel = Main.peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
             .flatMap(Room::getChannel)
             .block();
@@ -58,9 +61,11 @@ public class mainSceneController implements Initializable {
 	@FXML
 	private Button sendMessButton;
 	
-	private ArrayList<Message> messages; 
+	private LinkedList<Message> cachedMessages; 
 	
     peercordEncryption encrypter = new peercordEncryption();
+    
+	Timer timer = new Timer(700, this);
 
 
 	@FXML
@@ -92,24 +97,39 @@ public class mainSceneController implements Initializable {
         }
         return messageContent;
 	}
-	public void getRecentMessages() {
+	public void getRecentMessagesOnStartup() {
         //AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
-		
         testChannel.getLatestMessages(10).collectList().subscribe(list-> {
         	for (Message message : list) {
         		String username = message.getAuthorAsUser().map(User::getUsername).block();
         		String timestamp = message.getTimestamp().toString();
         		chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
+        		cachedMessages = new LinkedList<Message>(list);
         	}
         		
         });
    
 	}
-	public void showUserMess(String mes) {
+	public void getMostRecentMessage() {
+		if (cachedMessages.getLast() != null) {
+			
+			 cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
+					 message-> {
+						 cachedMessages.add(message);
+			        	 String username = message.getAuthorAsUser().map(User::getUsername).block();
+			        	 String timestamp = message.getTimestamp().toString();
+						 chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
+					 }
+			  ).subscribe();
+		}else {
+			getRecentMessagesOnStartup();
+		}
+	}
+	/*public void showUserMess(String mes) {
 		chatTextArea.setEditable(false);
 		chatTextArea.appendText(mes + "\n");
 		chatInputTxt.setText("");
-	}
+	}*/
 	
 	@FXML
 	public void sendingMessage(ActionEvent e) throws Exception {
@@ -117,7 +137,8 @@ public class mainSceneController implements Initializable {
 		String message = chatInputTxt.getText();
         testChannel.sendMessage(encrypter.encrypt(message, Main.peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(messsage -> System.out.println("sent " + messsage.getTimestamp()),
                 throwable->throwable.printStackTrace());
-		sendMessButton.setOnMouseClicked(event -> showUserMess(message));
+        chatInputTxt.setText("");
+		//.setOnMouseClicked(event -> showUserMess(message));
 		
 	}
 	
@@ -126,7 +147,16 @@ public class mainSceneController implements Initializable {
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
-		getRecentMessages();
+
+		getRecentMessagesOnStartup();
+		timer.start();
 		chatTextArea.setEditable(false);
+	}
+
+	@Override
+	public void actionPerformed(java.awt.event.ActionEvent e) {
+		// TODO Auto-generated method stub
+		getMostRecentMessage();
+		
 	}
 }
