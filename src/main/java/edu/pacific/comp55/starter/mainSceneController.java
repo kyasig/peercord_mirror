@@ -1,13 +1,19 @@
 package edu.pacific.comp55.starter;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.atomic.AtomicReference;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
+import edu.pacific.comp55.peercord.http.api.data.application.Message;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
+import edu.pacific.comp55.peercord.http.api.data.application.User;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -29,8 +35,9 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import reactor.core.publisher.Mono;
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
-import static edu.pacific.comp55.starter;
+
 
 public class mainSceneController implements Initializable {
     Channel testChannel = Main.peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
@@ -51,7 +58,9 @@ public class mainSceneController implements Initializable {
 	@FXML
 	private Button sendMessButton;
 	
-
+	private ArrayList<Message> messages; 
+	
+    peercordEncryption encrypter = new peercordEncryption();
 
 
 	@FXML
@@ -68,7 +77,35 @@ public class mainSceneController implements Initializable {
 		return;
 	}
 	
-	public void showMess(String mes) {
+	public String decrypt(Message message, peercordEncryption encrypter) {
+		String messageContent;
+        if (message.getEncryption() == EncryptionType.AES.ordinal()) {
+            try {
+                messageContent = encrypter.decrypt(message.getContent(), message.getAuthor());
+            } catch (Exception e) {
+                messageContent = "[[[ Failed to decrypt - " + e.getMessage() + " ]]]";
+            }
+        } else if (message.getEncryption() == EncryptionType.NO_ENCRYPTION.ordinal()) {
+            messageContent = new String(message.getContent(), StandardCharsets.UTF_8);
+        } else {
+            messageContent = "[[[ Failed to decrypt - message uses unsupported encryption type, you may need to update your client ]]]";
+        }
+        return messageContent;
+	}
+	public void getRecentMessages() {
+        //AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
+		
+        testChannel.getLatestMessages(10).collectList().subscribe(list-> {
+        	for (Message message : list) {
+        		String username = message.getAuthorAsUser().map(User::getUsername).block();
+        		String timestamp = message.getTimestamp().toString();
+        		chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
+        	}
+        		
+        });
+   
+	}
+	public void showUserMess(String mes) {
 		chatTextArea.setEditable(false);
 		chatTextArea.appendText(mes + "\n");
 		chatInputTxt.setText("");
@@ -76,21 +113,20 @@ public class mainSceneController implements Initializable {
 	
 	@FXML
 	public void sendingMessage(ActionEvent e) throws Exception {
-        peercordEncryption encrypter = new peercordEncryption();
+        //peercordEncryption encrypter = new peercordEncryption();
 		String message = chatInputTxt.getText();
         testChannel.sendMessage(encrypter.encrypt(message, Main.peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(messsage -> System.out.println("sent " + messsage.getTimestamp()),
                 throwable->throwable.printStackTrace());
-		sendMessButton.setOnMouseClicked(event -> showMess(message));
+		sendMessButton.setOnMouseClicked(event -> showUserMess(message));
 		
 	}
 	
 
 
-
-
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
+		getRecentMessages();
 		chatTextArea.setEditable(false);
 	}
 }
