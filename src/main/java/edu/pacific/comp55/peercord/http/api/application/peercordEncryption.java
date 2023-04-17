@@ -8,11 +8,15 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import com.google.gson.Gson;
+
+import java.io.File;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.KeySpec;
 import java.util.Arrays;
 import java.util.Base64;
+
 
 public class peercordEncryption {
 	private SecretKey key;
@@ -65,6 +69,12 @@ public class peercordEncryption {
     	decryptionCipher.init(Cipher.DECRYPT_MODE, encrypter.getKey(), spec);
     	byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
     	return new String(decryptedBytes);
-}
+    }
+    public boolean save() {
+    	Gson gson = new Gson();
+    	//File inputFile = new File(args[0]);
+        //File outputFile = new File(args[1]);
+
+    }
 
 }
