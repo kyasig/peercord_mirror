@@ -1,6 +1,7 @@
 package edu.pacific.comp55.peercord.http.api.data.request;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
+import edu.pacific.comp55.peercord.http.api.data.application.Account;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
@@ -83,6 +84,42 @@ public class ApiRequestsV1 {
         }
     }
 
+    // /api/v1/account
+    // GET
+    // lol there is no request
+    public static class AccountGetResponseContent extends ApiSuccessResponse {
+        private final String uuid;
+        private final String email;
+        private final String[] rooms;
+        private final String[] friends;
+
+        public AccountGetResponseContent(String uuid, String email, String[] rooms, String[] friends) {
+            this.uuid = uuid;
+            this.email = email;
+            this.rooms = rooms;
+            this.friends = friends;
+        }
+
+        public String getUuid() {
+            return uuid;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String[] getRooms() {
+            return rooms;
+        }
+
+        public String[] getFriends() {
+            return friends;
+        }
+
+        public Account toAccount(PeerCordClient client) {
+            return new Account(client, uuid, email, rooms, friends);
+        }
+    }
 
 
     // /api/v1/room

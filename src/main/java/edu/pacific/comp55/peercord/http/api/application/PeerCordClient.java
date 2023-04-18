@@ -4,6 +4,7 @@ import edu.pacific.comp55.peercord.http.api.cache.ClientCache;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.ResponseStatus;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
+import edu.pacific.comp55.peercord.http.api.data.application.Account;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiAuthRequestsV1;
@@ -129,6 +130,16 @@ public class PeerCordClient {
 
     public Mono<User> getSelfAsUser() {
         return getUserByUuid(getSelfUserUuid());
+    }
+
+    public Mono<Account> getSelfAsAccount() {
+        return doAsyncApiRequest(
+                "/api/v1/account",
+                "GET",
+                new ApiRequest(),
+                ApiRequestsV1.AccountGetResponseContent.class)
+                .map(r -> r.toAccount(this))
+                .checkpoint();
     }
 
 
