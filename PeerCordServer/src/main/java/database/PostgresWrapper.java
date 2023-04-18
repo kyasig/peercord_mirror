@@ -416,9 +416,44 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
         }
     }
 
+    private Account parseFullAccountFromResult(ResultSet resultSet) throws SQLException {
+        return new Account(
+                resultSet.getString("uuid"),
+                resultSet.getString("email"),
+                resultSet.getBytes("hash"),
+                resultSet.getInt("iterations"),
+                resultSet.getBytes("salt"),
+                resultSet.getInt("algo"),
+                resultSet.getBoolean("change_password"),
+                Arrays.stream((UUID[]) resultSet.getArray("rooms").getArray())
+                        .map(UUID::toString)
+                        .toList()
+                        .toArray(new String[0]),
+                Arrays.stream((UUID[]) resultSet.getArray("friends").getArray())
+                        .map(UUID::toString)
+                        .toList()
+                        .toArray(new String[0]),
+                null
+                );
+        // todo: ignoring tokens for now because storing them in a custom data type was a mistake
+    }
+
     @Override
     public Account getAccountByUUID(String uuid) throws ServerException {
-        return null;
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM accounts WHERE uuid = ? LIMIT 1");
+            stmt.setString(1, uuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            // emails are unique
+            if (resultSet.next()) {
+                return parseFullAccountFromResult(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
     }
 
     public Connection getDatabaseConnection() {
