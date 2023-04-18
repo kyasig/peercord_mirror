@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import endpoints.Endpoint;
 import endpoints.auth.v1.LoginEndpoint;
 import endpoints.auth.v1.RegisterEndpoint;
+import endpoints.v1.AccountEndpoint;
 import endpoints.v1.UserEndpoint;
 import endpoints.v1.room.RoomEndpoint;
 import endpoints.v1.room.text_channel.MessageEndpoint;
@@ -35,6 +36,7 @@ public class ApiServlet extends HttpServlet {
         endpointMap.put(apiAuthV1Path + "register", new RegisterEndpoint());
         endpointMap.put(apiV1Path + "user", new UserEndpoint());
         endpointMap.put(apiV1Path + "room", new RoomEndpoint());
+        endpointMap.put(apiV1Path + "account", new AccountEndpoint());
 
         endpointMap.put(apiV1Path + "room/text_channel/message", new MessageEndpoint());
     }
