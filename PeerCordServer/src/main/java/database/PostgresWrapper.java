@@ -328,8 +328,10 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     @Override
     public boolean addRoom(Room room) throws ServerException {
         try {
+            // todo: enforce room limit
             PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO rooms (uuid, name, description, icon, owner, creation, members)" +
-                    "VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, array_append('{}', ?::uuid))");
+                    "VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, array_append('{}', ?::uuid));" +
+                    "UPDATE accounts SET rooms = array_append(rooms, ?::uuid) WHERE uuid = ?::uuid;");
             stmt.setString(1, room.uuid());
             stmt.setString(2, room.name());
             stmt.setString(3, room.description());
@@ -337,6 +339,8 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
             stmt.setString(5, room.owner());
             stmt.setTimestamp(6, Timestamp.from(room.creation()));
             stmt.setString(7, room.owner());
+            stmt.setString(8, room.uuid());
+            stmt.setString(9, room.owner());
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
