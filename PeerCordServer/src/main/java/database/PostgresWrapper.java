@@ -445,7 +445,7 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     @Override
     public Account getAccountByUUID(String uuid) throws ServerException {
         try {
-            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM accounts WHERE uuid = ? LIMIT 1");
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM accounts WHERE uuid = ?::uuid LIMIT 1");
             stmt.setString(1, uuid);
             ResultSet resultSet = stmt.executeQuery();
 
