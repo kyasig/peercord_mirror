@@ -91,6 +91,15 @@ public class PeerCordClient {
      * Gets a room based on its uuid. In the future, the user will have to be in the room to get it
      */
     public Mono<Room> getRoomByUuid(String roomUuid) {
+        // check cache
+        Room cached = clientCache.getRoomByUuid(roomUuid);
+        if (cached != null) return Mono.fromCallable(() -> cached);
+
+        // get from api
+        return getRoomByUuidNoCache(roomUuid);
+    }
+
+    public Mono<Room> getRoomByUuidNoCache(String roomUuid) {
         ApiRequestsV1.RoomGetRequestContent req =
                 new ApiRequestsV1
                         .RoomGetRequestContent()
@@ -101,6 +110,7 @@ public class PeerCordClient {
                 req,
                 ApiRequestsV1.RoomGetResponseContent.class)
                 .map(r -> r.toRoom(this, req))
+                .doOnNext(clientCache::insertCache)
                 .checkpoint();
     }
 
@@ -119,6 +129,7 @@ public class PeerCordClient {
                 req,
                 ApiRequestsV1.RoomPostResponseContent.class)
                 .map(r -> r.toRoom(this, req))
+                .doOnNext(clientCache::insertCache)
                 .checkpoint();
     }
 
