@@ -349,6 +349,20 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     }
 
     @Override
+    public boolean addAccountToRoom(String accountUuid, String roomUuid) throws ServerException {
+        try {
+            // todo: enforce room limit
+            PreparedStatement stmt = dbCon.prepareStatement("UPDATE accounts SET rooms = array_append(rooms, ?::uuid) WHERE uuid = ?::uuid and ?::uuid <> all (rooms)");
+            stmt.setString(1, roomUuid);
+            stmt.setString(2, accountUuid);
+            stmt.setString(3, accountUuid);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
     public boolean addMessage(Message message) throws ServerException {
         try {
             PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO MESSAGES (uuid, channel, room, author, content, encryption, timestamp) VALUES " +

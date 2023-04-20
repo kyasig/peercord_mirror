@@ -45,6 +45,9 @@ public interface DatabaseWrapper extends AutoCloseable {
 
     boolean addRoom(Room room) throws ServerException;
 
+    // to
+    boolean addAccountToRoom(String accountUuid, String roomUuid) throws ServerException;
+
     // messages
     boolean addMessage(Message message) throws ServerException;
 }
