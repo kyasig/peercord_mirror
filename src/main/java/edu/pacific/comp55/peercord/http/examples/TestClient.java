@@ -5,10 +5,7 @@ import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
-import edu.pacific.comp55.peercord.http.api.data.application.Channel;
-import edu.pacific.comp55.peercord.http.api.data.application.Message;
-import edu.pacific.comp55.peercord.http.api.data.application.Room;
-import edu.pacific.comp55.peercord.http.api.data.application.User;
+import edu.pacific.comp55.peercord.http.api.data.application.*;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import reactor.core.publisher.Mono;
 
@@ -17,11 +14,7 @@ import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Calendar;
-import java.util.Scanner;
-import java.util.TimeZone;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.crypto.Cipher;
@@ -91,12 +84,44 @@ public class TestClient {
                 .subscribe();
 
 
+        Account account = peerCordClient.getSelfAsAccount()
+                .doOnSuccess(
+                    acc -> {
+                        System.out.println("account info: ");
+                        System.out.println(acc.getUuid());
+                        System.out.println(acc.getEmail());
+                        System.out.println(acc.getAsUser().map(User::getUsername).block());
+                        System.out.println(Arrays.toString(acc.getRoomUUIDs()));
+                        System.out.println(Arrays.toString(acc.getFriendUUIDs()));
+                        System.out.println();
+                    }).blockOptional().orElseThrow();
+
+        System.out.println("iterating rooms");
+        List<Room> rooms = account.getRooms()
+                .collectList().blockOptional().orElseThrow();
+
+        System.out.println("Rooms:\n");
+
+        for (int i = 0; i < rooms.size(); i++) {
+            System.out.println(i + ". room: " + rooms.get(i).getName() + " - owned by " + rooms.get(i).getOwner().map(User::getUsername).block());
+        }
+        System.out.println("Pick a room by number");
+        Scanner scanner = new Scanner(System.in);
+        String roomNo = scanner.nextLine();
+
+        Room room = rooms.get(Integer.parseInt(roomNo));
+        System.out.println("selected " + room.getName());
+        Channel testChannel = room.getChannel().blockOptional().orElseThrow();
+
+
         // room creation:
 //        Room room = peerCordClient.createRoom("Testing 123")
 //                .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
 //                .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
 //                .block();
 
+
+        /*
         // fetching a room: (I will make "get all joined rooms" and "get room members" endpoints or something soon)
         peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
                 .doOnSuccess(
@@ -149,6 +174,8 @@ public class TestClient {
                         throwable -> System.out.println("Failed to get the room's channel: " + throwable.getMessage()))
                 .blockOptional()
                 .orElseThrow();
+*/
+
 
 
 //        System.out.println("Messages before timestamp:");
