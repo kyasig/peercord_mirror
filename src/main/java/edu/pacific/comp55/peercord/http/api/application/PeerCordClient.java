@@ -176,6 +176,21 @@ public class PeerCordClient {
     }
 
 
+
+
+    public Mono<ApiSuccessResponse> createAccount(String username, String email, String password) {
+         return doAsyncApiRequest(
+                "/api/auth/v1/register",
+                "POST",
+                new ApiRequestsV1.RegisterPostRequestContent()
+                        .setEmail(email)
+                        .setUsername(username)
+                        .setPassword(password),
+                ApiSuccessResponse.class)
+                .checkpoint();
+    }
+
+
     /**
      * Attempts to log in to an account
      * todo: require https (we can't do development very easily over https, but it's important for security
