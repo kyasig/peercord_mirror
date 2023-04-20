@@ -26,6 +26,8 @@ import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -36,6 +38,12 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextBoundsType;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import reactor.core.publisher.Mono;
@@ -60,6 +68,8 @@ public class mainSceneController implements Initializable, ActionListener {
 	private TextArea chatTextArea;
 	@FXML
 	private Button sendMessButton;
+	@FXML
+	private VBox VBoxPane;
 	
 	private LinkedList<Message> cachedMessages; 
 	
@@ -97,6 +107,7 @@ public class mainSceneController implements Initializable, ActionListener {
         }
         return messageContent;
 	}
+	
 	public void getRecentMessagesOnStartup() {
         //AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
         testChannel.getLatestMessages(10).collectList().subscribe(list-> {
@@ -125,21 +136,76 @@ public class mainSceneController implements Initializable, ActionListener {
 			getRecentMessagesOnStartup();
 		}
 	}
-	/*public void showUserMess(String mes) {
+	
+	public void showMess(String mes) {
+		StackPane layout = new StackPane();
 		chatTextArea.setEditable(false);
-		chatTextArea.appendText(mes + "\n");
+		Text text = createText(mes);
+        Rectangle rec = enRect(text);
 		chatInputTxt.setText("");
-	}*/
+		layout.getChildren().addAll(
+                rec,
+                text
+        );
+		layout.setAlignment(Pos.CENTER_RIGHT);
+		VBoxPane.getChildren().add(layout);
+		Timeline timeline = new Timeline();
+		KeyValue kv = new KeyValue (layout.translateYProperty(), 10 , Interpolator.EASE_OUT);
+		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
+		timeline.getKeyFrames().add(kf);
+		timeline.play();
+	}
+	
+	private Text createText(String string) {
+        Text text = new Text(string);
+        text.setBoundsType(TextBoundsType.VISUAL);
+        text.setStyle(
+                "-fx-font-family: \"Times New Roman\";" +
+                "-fx-font-style: regular;" +
+                "-fx-font-size: 20px;"
+        );
+        return text;
+    }
+//	private Circle encircle(Text text) {
+//        Circle circle = new Circle();
+//        circle.setFill(Color.web("#a9b7cc"));
+//        final double PADDING = 10;
+//        circle.setRadius(getWidth(text) / 2 + PADDING);
+//
+//        return circle;
+//    }
+	
+	private Rectangle enRect(Text text) {
+        Rectangle rect = new Rectangle((int) getWidth(text), (int) getHeight(text));
+        rect.setFill(Color.web("#a9b7cc"));
+        rect.setStyle("-fx-blend-mode: multiply ;");
+        return rect;
+    }
+	
+	private double getWidth(Text text) {
+        new Scene(new Group(text));
+        text.applyCss();
+
+        return text.getLayoutBounds().getWidth()*1.5;
+    }
+
+	private double getHeight(Text text) {
+        new Scene(new Group(text));
+        text.applyCss();
+
+        return text.getLayoutBounds().getHeight()*2;
+    }
+
 	
 	@FXML
 	public void sendingMessage(ActionEvent e) throws Exception {
-        //peercordEncryption encrypter = new peercordEncryption();
 		String message = chatInputTxt.getText();
+        //peercordEncryption encrypter = new peercordEncryption();
+		showMess(chatInputTxt.getText());
+		VBoxPane.setSpacing(2);
         testChannel.sendMessage(encrypter.encrypt(message, Main.peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(messsage -> System.out.println("sent " + messsage.getTimestamp()),
                 throwable->throwable.printStackTrace());
         chatInputTxt.setText("");
-		//.setOnMouseClicked(event -> showUserMess(message));
-		
 	}
 	
 
@@ -147,7 +213,6 @@ public class mainSceneController implements Initializable, ActionListener {
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
-
 		getRecentMessagesOnStartup();
 		timer.start();
 		chatTextArea.setEditable(false);
@@ -157,6 +222,5 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void actionPerformed(java.awt.event.ActionEvent e) {
 		// TODO Auto-generated method stub
 		getMostRecentMessage();
-		
 	}
 }
