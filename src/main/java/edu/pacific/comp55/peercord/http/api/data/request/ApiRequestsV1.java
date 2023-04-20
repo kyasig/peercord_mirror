@@ -213,6 +213,39 @@ public class ApiRequestsV1 {
         }
     }
 
+    public static class RegisterPostRequestContent extends ApiRequest {
+        private String username;
+        private String password;
+        private String email;
+
+        public String getUsername() {
+            return username;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public RegisterPostRequestContent setUsername(String username) {
+            this.username = username;
+            return this;
+        }
+
+        public RegisterPostRequestContent setPassword(String password) {
+            this.password = password;
+            return this;
+        }
+
+        public RegisterPostRequestContent setEmail(String email) {
+            this.email = email;
+            return this;
+        }
+    }
+
     // /api/v1/room/text_channel/message
     public static class ChannelMessagesGetRequestContent extends ApiRequest {
         private String room_uuid;
