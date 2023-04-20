@@ -70,7 +70,7 @@ public class peercordEncryption {
     	byte[] decryptedBytes = decryptionCipher.doFinal(dataReal);
     	return new String(decryptedBytes);
     }
-    public boolean save() {
+    public void save() {
     	Gson gson = new Gson();
     	//File inputFile = new File(args[0]);
         //File outputFile = new File(args[1]);
