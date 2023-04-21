@@ -238,13 +238,13 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void updateRoomScrollPane(List<Room> rooms) {
 
 		Platform.runLater(() -> {
-			for (Room room : rooms) {
+			for (int i = 0; i < rooms.size(); ++i) {
 				Button box = new Button();
 				box.setPrefWidth(127);
 				box.setPrefHeight(94);
-				box.setText(room.getName());
+				box.setText(rooms.get(i).getName());
 				box.setStyle("-fx-background-color:#8082ad");
-				roomsVBox.getChildren().add(box);
+				roomsVBox.getChildren().add(0,box);
 			}
 		});
 
