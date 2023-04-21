@@ -1,5 +1,6 @@
 package edu.pacific.comp55.starter;
 import java.io.IOException;
+import java.net.ConnectException;
 import java.time.Instant;
 import java.util.Calendar;
 import java.util.Optional;
@@ -114,12 +115,21 @@ public class loginSceneController {
                         if (t instanceof ApiException e) {
                             System.out.println("Failed to log in: " + e.getMessage());
                             Platform.runLater(() -> {
-                                invalidLabel.setVisible(true);
                                 invalidLabel.setText(e.getMessage());
+                                invalidLabel.setVisible(true);
                             });
-                            return;
+                        } else if (t instanceof ConnectException e) {
+                            Platform.runLater(() -> {
+                                invalidLabel.setText("Failed to contact the server");
+                                invalidLabel.setVisible(true);
+                            });
+                        } else {
+                            Platform.runLater(() -> {
+                                invalidLabel.setText("Unexpected failure - " + t.getClass().getSimpleName() + ": " + t.getMessage());
+                                invalidLabel.setVisible(true);
+                            });
                         }
-                        System.out.println("Unexpected failure while logging in (check your Internet connection)");
+
                     })
                     .blockOptional();
 
