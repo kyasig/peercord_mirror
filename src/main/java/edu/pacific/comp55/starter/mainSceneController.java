@@ -111,19 +111,18 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void getRecentMessagesOnStartup() {
         //AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
         testChannel.getLatestMessages(10).collectList().subscribe(list-> {
+			cachedMessages = new LinkedList<Message>(list);
         	for (Message message : list) {
         		String username = message.getAuthorAsUser().map(User::getUsername).block();
         		String timestamp = message.getTimestamp().toString();
         		chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
-        		cachedMessages = new LinkedList<Message>(list);
         	}
         		
         });
    
 	}
 	public void getMostRecentMessage() {
-		if (cachedMessages.getLast() != null) {
-			
+		if (cachedMessages != null && cachedMessages.getLast() != null) {
 			 cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
 					 message-> {
 						 cachedMessages.add(message);
@@ -132,7 +131,7 @@ public class mainSceneController implements Initializable, ActionListener {
 						 chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
 					 }
 			  ).subscribe();
-		}else {
+		} else {
 			getRecentMessagesOnStartup();
 		}
 	}

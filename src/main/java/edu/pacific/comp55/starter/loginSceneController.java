@@ -12,6 +12,7 @@ import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -96,21 +97,26 @@ public class loginSceneController {
                     .doOnSuccess(r -> {
                         System.out.println("Successfully logged in! Account uuid is: " + r.getAccount_uuid());
                         System.out.println(r.getSession_token());
-                        
-                        //Switching scene
-                        try {
-                        	stage = (Stage)((Node)event.getSource()).getScene().getWindow();
-							switchToMain(event);
-						} catch (IOException e6) {
-							// TODO Auto-generated catch block
-							e6.printStackTrace();
-						}
+
+                        Platform.runLater(() -> {
+                            //Switching scene
+                            try {
+                                stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+                                switchToMain(event);
+                            } catch (IOException e6) {
+                                // TODO Auto-generated catch block
+                                e6.printStackTrace();
+                            }
+                        });
                         
                     })
                     .doOnError(t -> {
                         if (t instanceof ApiException e) {
                             System.out.println("Failed to log in: " + e.getMessage());
-                            invalidLabel.setVisible(true);
+                            Platform.runLater(() -> {
+                                invalidLabel.setVisible(true);
+                                invalidLabel.setText(e.getMessage());
+                            });
                             return;
                         }
                         System.out.println("Unexpected failure while logging in (check your Internet connection)");
@@ -141,7 +147,7 @@ public class loginSceneController {
 
 
         // note: initialization of a channel this way is not correct
-        Channel dummyChannel = new Channel(Main.peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "f6e28dff-207f-476c-89cf-25a5429eff71", Instant.now());
+        //Channel dummyChannel = new Channel(Main.peerCordClient, "f6e28dff-207f-476c-89cf-25a5429eff71", "f6e28dff-207f-476c-89cf-25a5429eff71", Instant.now());
 		
     }
     
