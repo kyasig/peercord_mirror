@@ -23,6 +23,7 @@ import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -80,9 +81,6 @@ public class mainSceneController implements Initializable, ActionListener {
 	private VBox roomsVBox;
 	@FXML
 	private ScrollPane roomScrollPane;
-	
-	private Account user;
-	private List<Room> rooms;
 	
 	private LinkedList<Message> cachedMessages; 
 	
@@ -234,31 +232,43 @@ public class mainSceneController implements Initializable, ActionListener {
 //		//scene = roomsVBox.getScene();
 //		
 		roomsVBox.setAlignment(Pos.TOP_CENTER);
-		for (Room room : rooms) {
-			Button box = new Button();
-			box.setPrefWidth(127);
-			box.setPrefHeight(94);
-			box.setText(room.getName());
-			box.setStyle("-fx-background-color:#8082ad");
-			roomsVBox.getChildren().add(box);
-		}
     }
+
+	public void updateRoomScrollPane(List<Room> rooms) {
+
+		Platform.runLater(() -> {
+			for (Room room : rooms) {
+				Button box = new Button();
+				box.setPrefWidth(127);
+				box.setPrefHeight(94);
+				box.setText(room.getName());
+				box.setStyle("-fx-background-color:#8082ad");
+				roomsVBox.getChildren().add(box);
+			}
+		});
+
+	}
 
 	
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
 		getRecentMessagesOnStartup();
-		
+
+		// init room scroll pane
+		roomScrollPane();
+
 		System.out.println("Getting rooms");
 		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {
-			user = account;
-			rooms = account.getRooms()
-	             .collectList().blockOptional().orElseThrow(); 
+				// rooms are already cached in the client, no need for caching them here
+				List<Room> rooms = account.getRooms()
+					 .collectList().blockOptional().orElseThrow();
+
+				// this needs to be inside the subscribe now, otherwise it gets called before the rooms are fetched
+				System.out.println("Displaying Rooms");
+				updateRoomScrollPane(rooms);
 			 });
-		
-		System.out.println("Displaying Rooms");
-		roomScrollPane();
+
 		timer.start();
 		chatTextArea.setEditable(false);
 	}
