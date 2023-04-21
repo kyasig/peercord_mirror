@@ -72,16 +72,6 @@ public class loginSceneController {
 
 
     public void login(ActionEvent event){
-//        boolean loggedIn = peerCordClient.isLoggedIn()
-//                .blockOptional()
-//                .orElseThrow()
-//                .orElseGet(() -> {
-//                    Platform.runLater(() -> {
-//                        invalidLabel.setText("Failed to contact the server");
-//                        invalidLabel.setVisible(true);
-//                    });
-//                    return false;
-//                });
 
         invalidLabel.setVisible(false);
         try {
