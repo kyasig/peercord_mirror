@@ -4,10 +4,7 @@ import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 import javax.swing.Timer;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -55,13 +52,13 @@ import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 
 
 public class mainSceneController implements Initializable, ActionListener {
-	
+
 	//Variables
-	
-    Channel testChannel = Main.peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+
+	Channel testChannel = Main.peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
             .flatMap(Room::getChannel)
             .block();
-    
+
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
@@ -81,17 +78,16 @@ public class mainSceneController implements Initializable, ActionListener {
 	private VBox roomsVBox;
 	@FXML
 	private ScrollPane roomScrollPane;
-	
-	private LinkedList<Message> cachedMessages; 
-	
-    peercordEncryption encrypter = new peercordEncryption();
-    
+
+	private LinkedList<Message> cachedMessages;
+
+	peercordEncryption encrypter = new peercordEncryption();
+
 	Timer timer = new Timer(700, this);
 
-	
 
-	//Functions 
-	
+	//Functions
+
 	@FXML
 	public void settingPopUp(ActionEvent e) throws IOException {
 		root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
@@ -105,7 +101,7 @@ public class mainSceneController implements Initializable, ActionListener {
 		timeline.play();
 		return;
 	}
-	
+
 	public String decrypt(Message message, peercordEncryption encrypter) {
 		String messageContent;
         if (message.getEncryption() == EncryptionType.AES.ordinal()) {
@@ -121,35 +117,40 @@ public class mainSceneController implements Initializable, ActionListener {
         }
         return messageContent;
 	}
-	
+
 	public void getRecentMessagesOnStartup() {
         //AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
-        testChannel.getLatestMessages(10).collectList().subscribe(list-> {
+        testChannel.getLatestMessages(20).collectList().subscribe(list-> {
 			cachedMessages = new LinkedList<Message>(list);
-        	for (Message message : list) {
-        		String username = message.getAuthorAsUser().map(User::getUsername).block();
-        		String timestamp = message.getTimestamp().toString();
-        		chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
-        	}
-        		
-        });
-   
+			List<Message> rev = new LinkedList<>(list);
+			Collections.reverse(rev);
+			for (Message message : rev) {
+				String username = message.getAuthorAsUser().map(User::getUsername).block();
+				String timestamp = message.getTimestamp().toString();
+				String msgText = username + "  "+ timestamp + " : "  + decrypt(message, encrypter);
+
+				chatTextArea.setText(msgText + "\n" + chatTextArea.getText());
+			}
+
+		});
+
 	}
+
 	public void getMostRecentMessage() {
 		if (cachedMessages != null && cachedMessages.getLast() != null) {
-			 cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
-					 message-> {
-						 cachedMessages.add(message);
-			        	 String username = message.getAuthorAsUser().map(User::getUsername).block();
-			        	 String timestamp = message.getTimestamp().toString();
-						 chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
-					 }
-			  ).subscribe();
+			cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
+					message-> {
+						cachedMessages.add(message);
+						String username = message.getAuthorAsUser().map(User::getUsername).block();
+						String timestamp = message.getTimestamp().toString();
+						chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
+					}
+			).subscribe();
 		} else {
 			getRecentMessagesOnStartup();
 		}
 	}
-	
+
 	public void showMess(String mes) {
 		StackPane layout = new StackPane();
 		chatTextArea.setEditable(false);
@@ -168,7 +169,7 @@ public class mainSceneController implements Initializable, ActionListener {
 		timeline.getKeyFrames().add(kf);
 		timeline.play();
 	}
-	
+
 	private Text createText(String string) {
         Text text = new Text(string);
         text.setBoundsType(TextBoundsType.VISUAL);
@@ -187,14 +188,14 @@ public class mainSceneController implements Initializable, ActionListener {
 //
 //        return circle;
 //    }
-	
+
 	private Rectangle enRect(Text text) {
         Rectangle rect = new Rectangle((int) getWidth(text), (int) getHeight(text));
         rect.setFill(Color.web("#a9b7cc"));
         rect.setStyle("-fx-blend-mode: multiply ;");
         return rect;
     }
-	
+
 	private double getWidth(Text text) {
         new Scene(new Group(text));
         text.applyCss();
@@ -209,7 +210,7 @@ public class mainSceneController implements Initializable, ActionListener {
         return text.getLayoutBounds().getHeight()*2;
     }
 
-	
+
 	@FXML
 	public void sendingMessage(ActionEvent e) throws Exception {
 		String message = chatInputTxt.getText();
@@ -220,7 +221,7 @@ public class mainSceneController implements Initializable, ActionListener {
                 throwable->throwable.printStackTrace());
         chatInputTxt.setText("");
 	}
-	
+
 	@FXML
     public void roomScrollPane () {
 //		try {
@@ -249,7 +250,7 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	}
 
-	
+
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
@@ -260,14 +261,14 @@ public class mainSceneController implements Initializable, ActionListener {
 
 		System.out.println("Getting rooms");
 		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {
-				// rooms are already cached in the client, no need for caching them here
-				List<Room> rooms = account.getRooms()
-					 .collectList().blockOptional().orElseThrow();
+			// rooms are already cached in the client, no need for caching them here
+			List<Room> rooms = account.getRooms()
+					.collectList().blockOptional().orElseThrow();
 
-				// this needs to be inside the subscribe now, otherwise it gets called before the rooms are fetched
-				System.out.println("Displaying Rooms");
-				updateRoomScrollPane(rooms);
-			 });
+			// this needs to be inside the subscribe now, otherwise it gets called before the rooms are fetched
+			System.out.println("Displaying Rooms");
+			updateRoomScrollPane(rooms);
+		});
 
 		timer.start();
 		chatTextArea.setEditable(false);
