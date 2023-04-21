@@ -17,6 +17,7 @@ import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import edu.pacific.comp55.peercord.http.api.exception.UnexpectedResponseException;
 import com.google.gson.Gson;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.MonoSink;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -238,23 +239,32 @@ public class PeerCordClient {
         HttpRequest httpRequest = httpRequestBuilder.build();
 
         //todo: create a callback for auth errors for the ui
-        return Mono.fromCallable(() -> {
-                    HttpResponse<String> resp = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
-                    ApiResponse baseResponse = gson.fromJson(resp.body(), ApiResponse.class);
+        return Mono.create((MonoSink<T> monoSink) -> {
+                    Thread thread = new Thread(() -> {
+                        try {
+                            HttpResponse<String> resp = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+                            ApiResponse baseResponse = gson.fromJson(resp.body(), ApiResponse.class);
 
-                    switch (baseResponse.getStatus()) {
-                        case ResponseStatus.SUCCESS -> {
-                            T success = gson.fromJson(resp.body(), expectedResponseType);
-                            success.setHttpResponse(resp);
-                            return success;
+                            switch (baseResponse.getStatus()) {
+                                case ResponseStatus.SUCCESS -> {
+                                    T success = gson.fromJson(resp.body(), expectedResponseType);
+                                    success.setHttpResponse(resp);
+                                    monoSink.success(success);
+                                }
+                                case ResponseStatus.FAILURE -> {
+                                    ApiFailureResponse fail = gson.fromJson(resp.body(), ApiFailureResponse.class);
+                                    fail.setHttpResponse(resp);
+                                    throw new ApiException(fail);
+                                }
+                                default -> throw new UnexpectedResponseException(resp, expectedResponseType);
+                            }
+                        } catch (Throwable t) {
+                            monoSink.error(t);
                         }
-                        case ResponseStatus.FAILURE -> {
-                            ApiFailureResponse fail = gson.fromJson(resp.body(), ApiFailureResponse.class);
-                            fail.setHttpResponse(resp);
-                            throw new ApiException(fail);
-                        }
-                        default -> throw new UnexpectedResponseException(resp, expectedResponseType);
-                    }
+                    });
+                    thread.start();
+                    monoSink.onCancel(thread::interrupt);
+
                 })
                 .doOnError(throwable -> {
                     if (throwable instanceof ApiException e) {

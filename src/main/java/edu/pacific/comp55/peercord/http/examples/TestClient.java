@@ -83,6 +83,8 @@ public class TestClient {
                 .doOnError(t -> System.out.println("Failed to get the user"))
                 .subscribe();
 
+        System.out.println("this message should print out before the above lines are done executing");
+
 
         Account account = peerCordClient.getSelfAsAccount()
                 .doOnSuccess(
@@ -237,7 +239,10 @@ public class TestClient {
         AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
         System.out.println(latestMessage.get());
 
+
         // check for first message, since there can be no latest message without an initial message
+        // WARNING: this implementation will display messages out of order, and you may need to re-order them
+        // the current GUI implementation is single threaded and doesn't need to do this (I think)
         while (latestMessage.get() == null) {
             testChannel.getMessagesAroundTimestamp(20, testChannel.getTimestamp(), false)
                     .doOnNext(
