@@ -118,9 +118,9 @@ public class mainSceneController implements Initializable, ActionListener {
         return messageContent;
 	}
 
-	public void getRecentMessagesOnStartup() {
-        //AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
-        testChannel.getLatestMessages(20).collectList().subscribe(list-> {
+	public Mono<Void> getRecentMessagesOnStartup() {
+		//AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
+		return testChannel.getLatestMessages(20).collectList().doOnNext(list-> {
 			cachedMessages = new LinkedList<Message>(list);
 			List<Message> rev = new LinkedList<>(list);
 			Collections.reverse(rev);
@@ -132,22 +132,22 @@ public class mainSceneController implements Initializable, ActionListener {
 				chatTextArea.setText(msgText + "\n" + chatTextArea.getText());
 			}
 
-		});
+		}).then();
 
 	}
 
-	public void getMostRecentMessage() {
+	public Mono<Void> getMostRecentMessage() {
 		if (cachedMessages != null && cachedMessages.getLast() != null) {
-			cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
+			return cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
 					message-> {
 						cachedMessages.add(message);
 						String username = message.getAuthorAsUser().map(User::getUsername).block();
 						String timestamp = message.getTimestamp().toString();
 						chatTextArea.appendText(username + "  "+ timestamp + " : "  + decrypt(message, encrypter) + "\n");
 					}
-			).subscribe();
+			).then();
 		} else {
-			getRecentMessagesOnStartup();
+			return getRecentMessagesOnStartup();
 		}
 	}
 
@@ -253,8 +253,10 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
-		// TODO Auto-generated method stub
-		getRecentMessagesOnStartup();
+		// start message check timer after getting messages to avoid race condition
+		getRecentMessagesOnStartup()
+				.doFinally(ignored -> timer.start())
+				.subscribe();
 
 		// init room scroll pane
 		roomScrollPane();
@@ -270,13 +272,12 @@ public class mainSceneController implements Initializable, ActionListener {
 			updateRoomScrollPane(rooms);
 		});
 
-		timer.start();
 		chatTextArea.setEditable(false);
 	}
 
 	@Override
 	public void actionPerformed(java.awt.event.ActionEvent e) {
-		// TODO Auto-generated method stub
-		getMostRecentMessage();
+		// use blocking here because it's in the timer thread and avoids duplicate jobs
+		getMostRecentMessage().block();
 	}
 }
