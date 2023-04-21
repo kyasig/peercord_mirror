@@ -1,4 +1,5 @@
 package edu.pacific.comp55.starter;
+import java.awt.ScrollPane;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.net.URL;
@@ -13,6 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
+import edu.pacific.comp55.peercord.http.api.data.application.Account;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
@@ -36,6 +38,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.RotateEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -51,6 +54,9 @@ import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 
 
 public class mainSceneController implements Initializable, ActionListener {
+	
+	//Variables
+	
     Channel testChannel = Main.peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
             .flatMap(Room::getChannel)
             .block();
@@ -70,6 +76,13 @@ public class mainSceneController implements Initializable, ActionListener {
 	private Button sendMessButton;
 	@FXML
 	private VBox VBoxPane;
+	@FXML
+	private VBox roomsVBox;
+	@FXML
+	private ScrollPane roomScrollPane;
+	
+	private Account user;
+	private List<Room> rooms;
 	
 	private LinkedList<Message> cachedMessages; 
 	
@@ -77,7 +90,10 @@ public class mainSceneController implements Initializable, ActionListener {
     
 	Timer timer = new Timer(700, this);
 
+	
 
+	//Functions 
+	
 	@FXML
 	public void settingPopUp(ActionEvent e) throws IOException {
 		root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
@@ -207,12 +223,42 @@ public class mainSceneController implements Initializable, ActionListener {
         chatInputTxt.setText("");
 	}
 	
+	@FXML
+    public void roomScrollPane () {
+//		try {
+//			root = FXMLLoader.load(getClass().getResource ("/mainScene.fxml"));
+//		} catch (IOException e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+//		//scene = roomsVBox.getScene();
+//		
+		roomsVBox.setAlignment(Pos.TOP_CENTER);
+		for (Room room : rooms) {
+			Button box = new Button();
+			box.setPrefWidth(127);
+			box.setPrefHeight(94);
+			box.setText(room.getName());
+			box.setStyle("-fx-background-color:#8082ad");
+			roomsVBox.getChildren().add(box);
+		}
+    }
 
-
+	
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		// TODO Auto-generated method stub
 		getRecentMessagesOnStartup();
+		
+		System.out.println("Getting rooms");
+		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {
+			user = account;
+			rooms = account.getRooms()
+	             .collectList().blockOptional().orElseThrow(); 
+			 });
+		
+		System.out.println("Displaying Rooms");
+		roomScrollPane();
 		timer.start();
 		chatTextArea.setEditable(false);
 	}
