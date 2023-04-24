@@ -9,3 +9,51 @@ Make sure that you understand the two files provided here
 
 ## UML Sequence Diagram for files provided
 ![](media/55GroupProjectSequenceDiagram.png)
+
+^^^^^^ remove this stuff later
+
+
+# Customer Statement of Requirements - needs revisions to solutions part(no mqtt) + one screenshot of our app
+Motivation: Our chat app aims to provide a user-friendly interface and efficient platform for communication between individuals and groups, with the added benefit of strong encryption to ensure the privacy and security of users’ conversations. With the growing trend of remote work, social distancing, and online learning, there is a greater need for reliable and accessible communication tools that can also protect users’ sensitive information. Our app seeks to address this need by offering a secure and streamlined messaging platform that can be accessed on multiple devices. Our app aims to provide the privacy benefits of solutions such as Matrix alongside the ease-of-use and the universal appeal of Discord. We aim to create an interface that is easy to use and is aesthetically pleasing in order to appeal to both the “normie” who just wants to chat with their online friends, as well as the more knowledgeable, “redpilled”, end user who seeks out features like encryption, and software made by more trustworthy developers (we are very trustworthy).
+
+Solutions: Our chat app solves these problems by using the MQTT protocol for lightweight and efficient messaging, along with strong encryption technology to protect users’ conversations from unauthorized access. Users can quickly create and join chat rooms, send messages, and share media files without the need to share personal information. The encryption technology ensures that all messages are scrambled in the transit and can only be unscrambled by authorized users with the proper decryption keys. This app is also designed to be user-friendly, with a clean and intuitive interface that can be easily navigated by users of all technical backgrounds. 
+
+Privacy: The growing threat to online security and privacy creates a need for a secure messaging solution that is easy to use and understand. The added security benefits of our application allow for not even the server to know what your messages say, meaning you can be sure that no matter who is hosting your messages, they can’t snoop in on your private conversations. Alternative insecure platforms such as Discord could allow for a hacker or rogue employee to listen in on your conversations. Discord additionally collects your data for “analytical purposes.” Although they are not known to sell it, users of peercord will be sure to find more peace of mind knowing that we will not be collecting user’s private data at all, and that users are free to host their own instance of peercord in order to make sure they’re the only ones handling their data. We will accomplish end-to-end military-grade AES 256-bit encryption using the Google tink library, which although is from google, is open-source and receives frequent vetting from members of the community. The AES encryption algorithm itself was adopted by the NSA in 2003 to protect top-secret classified government documents, and is considered the golden standard of encryption. 
+
+
+
+
+# Functional Requirements
+### Stakeholders
+  For our project, stakeholders would include anybody who has any kind of interest in the outcome of our project. This includes the professor and TA of the COMP 55 class as they will be interested in the final status of our app, how it aligns with the curriculum, and how much we have learned from the project. The students of the COMP 55 class are also stakeholders as they are potential users of the app and will be presented the app at the end of the semester. Members of our team, NullPointerException, are also stakeholders as we will be affected and graded by the outcome of our project. The University of the Pacific admin may also be considered stakeholders since we, as students, represent the University. Lastly, other potential users of our app are also stakeholders. This can range from people interested in chat app alternatives, people that feel unsafe sending messages online and are searching for encrypted messaging platforms, and many more.
+  
+### Actors and Goals
+  The actors are people who are involved in the development of our project. This includes all the members of our team, NullPointerException. It also includes the professor and TA of the COMP 55 class who will help give us feedback and guidance. Additionally, any other peers that aid us in developing our app will also be considered actors. The application itself may also be considered an actor.
+	The goal for our team is to work together and create a functioning chat app with encryption that can satisfy all the features that we listed in the project proposal.
+	The goal for the professor and TA is to see that we have successfully created an application in Java that is fully functional and meets the rubric requirements, as well as to see that we have gained some value from this experience.
+
+### Use Cases
+First Use Case:
+1. A user opens up the application on his computer.
+2. He enters his username and password to log in.
+3. He wants to talk to his friend Bill so from a menu of current chats, he chooses the one with his friend Bill.
+4. He inputs the password for his chatroom with Bill.
+5. He opens the chat and sends Bill a message.
+6. He receives a message from Bill in response.
+7. After exchanging messages with Bill for a while, he is tired so he exits out of his chat with Bill and closes the app.
+
+### Use Case Diagrams
+
+
+# Class Diagram and Interface Specification - need brand new uml diagrams - one for client, one for server
+### Class Diagrams
+Client UML
+Server UML
+### User Interface Design and Implementation
+
+
+# Interaction Diagrams - need brand new interaction diagrams reflecting new uml
+
+
+
+# References with Annotations
