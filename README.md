@@ -34,9 +34,9 @@ Privacy: The growing threat to online security and privacy creates a need for a 
 
 ### Use Cases
 Casual Descriptions: 
-**1. One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. We were not able to implement image support.
+1. One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. We were not able to implement image support.
 2. One user wants to start a new chat with a new friend. 
-**3. A user wants to add a friend. - Not implemented, can be considered for future work. We got rid of the friends option.
+3. **A user wants to add a friend. - Not implemented, can be considered for future work. We got rid of the friends option.
 4. One user opens up the app to check to see if he received any new messages. 
 5. A user wants to join a private room with multiple users. 
 6. A user wants to leave a room. - Will possibly be implemented
