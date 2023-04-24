@@ -55,7 +55,7 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	//Variables
 
-	Channel testChannel = Main.peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
+	Channel testChannel = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb")
             .flatMap(Room::getChannel)
             .block();
 
