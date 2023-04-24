@@ -5,8 +5,8 @@
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
-
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.signUpController">
    <children>
@@ -20,20 +20,36 @@
             <Font size="45.0" />
          </font>
       </Label>
-      <TextField fx:id="username" layoutX="352.0" layoutY="274.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter username" />
-      <PasswordField fx:id="password" layoutX="352.0" layoutY="329.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter password" />
-      <Label layoutX="283.0" layoutY="281.0" text="Username:" />
-      <Label layoutX="285.0" layoutY="336.0" text="Password:" />
-      <Button fx:id="logInButton" layoutX="667.0" layoutY="379.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" onAction="#switchToLogin" prefHeight="38.0" prefWidth="85.0" text="Sign Up" />
-      <Label layoutX="383.0" layoutY="449.0" text="Already a user?">
+      <TextField fx:id="usernameTF" layoutX="359.0" layoutY="322.0" onMouseClicked="#checkConditions" prefHeight="32.0" prefWidth="401.0" promptText="Enter username" />
+      <PasswordField fx:id="passwordTF" layoutX="359.0" layoutY="377.0" prefHeight="32.0" prefWidth="401.0" promptText="Enter password" />
+      <Label layoutX="291.0" layoutY="329.0" text="Username:" />
+      <Label layoutX="292.0" layoutY="384.0" text="Password:" />
+      <Button fx:id="logInButton" layoutX="674.0" layoutY="485.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" onAction="#signUp" prefHeight="38.0" prefWidth="85.0" text="Sign Up" />
+      <Label layoutX="391.0" layoutY="518.0" text="Already a user?">
          <font>
             <Font size="20.0" />
          </font>
       </Label>
-      <Button fx:id="alreadyAUser" layoutX="510.0" layoutY="442.0" mnemonicParsing="false" onAction="#switchToLogin" prefHeight="38.0" prefWidth="85.0" style="-fx-background-color: transparent;" text="Login" textFill="#003bff" underline="true">
+      <Button fx:id="alreadyAUser" layoutX="517.0" layoutY="511.0" mnemonicParsing="false" onAction="#switchToLogin" prefHeight="38.0" prefWidth="85.0" style="-fx-background-color: transparent;" text="Login" textFill="#003bff" underline="true">
          <font>
             <Font size="20.0" />
          </font>
       </Button>
+      <Label layoutX="285.0" layoutY="275.0" text="Emai Adress:" />
+      <TextField fx:id="emailTF" layoutX="359.0" layoutY="268.0" onKeyReleased="#checkEmail" onMouseClicked="#checkConditions" prefHeight="32.0" prefWidth="401.0" promptText="Enter email address" />
+      <Label fx:id="invalidEmail" layoutX="359.0" layoutY="300.0" text="Your email is not a valid email" textFill="RED" visible="false" />
+      <Label layoutX="265.0" layoutY="437.0" text="Verify Password:" />
+      <PasswordField fx:id="passwordTF2" layoutX="359.0" layoutY="430.0" onKeyReleased="#checkVerifyPassword" onMouseClicked="#checkConditions" prefHeight="32.0" prefWidth="401.0" promptText="Re-enter password" />
+      <Label fx:id="invalidPassword" layoutX="203.0" layoutY="409.0" text="Invalid password" textFill="RED" visible="false" />
+      <Label fx:id="verifyPassword" layoutX="359.0" layoutY="468.0" onKeyReleased="#checkVerifyPassword" text="Passwords do not match" textFill="RED" visible="false" />
+      <Pane fx:id="login" layoutX="266.0" layoutY="263.0" prefHeight="205.0" prefWidth="496.0" style="-fx-background-color: gray; -fx-border-color: #3a404a;" visible="false">
+         <children>
+            <Label fx:id="loginMessage" layoutX="47.0" layoutY="90.0" text="Account successfully registered!!!!!!!!!!!!!!!!!!!!! logging in..." textFill="WHITE">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Label>
+         </children>
+      </Pane>
    </children>
 </AnchorPane>
