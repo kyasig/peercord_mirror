@@ -1,10 +1,6 @@
 package database;
 
-import database.data.Room;
-import database.data.Account;
-import database.data.Message;
-import database.data.SecuredToken;
-import database.data.User;
+import database.data.*;
 import exception.ServerException;
 
 import java.util.List;
@@ -45,8 +41,18 @@ public interface DatabaseWrapper extends AutoCloseable {
 
     boolean addRoom(Room room) throws ServerException;
 
-    // to
-    boolean addAccountToRoom(String accountUuid, String roomUuid) throws ServerException;
+    // Invites
+    boolean createInvite(Invite invite) throws ServerException;
+    boolean deleteInvite(String inviteUuid) throws ServerException;
+    boolean useInvite(Invite invite, String userUuid) throws ServerException;
+    Invite getInvite(String uuid) throws ServerException;
+
+    // Frqs
+    boolean sendFriendRequest(FriendRequest friendRequest) throws ServerException;
+    FriendRequest[] getFriendRequestsToUser(String userUuid) throws ServerException;
+    FriendRequest[] getFriendRequestsFromUser(String userUuid) throws ServerException;
+    boolean acceptFriendRequest(FriendRequest friendRequest) throws ServerException;
+    boolean cancelFriendRequest(FriendRequest friendRequest) throws ServerException;
 
     // messages
     boolean addMessage(Message message) throws ServerException;

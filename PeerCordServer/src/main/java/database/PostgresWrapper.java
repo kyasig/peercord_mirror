@@ -2,11 +2,7 @@ package database;
 
 import com.google.gson.Gson;
 import data.GlobalConstants;
-import database.data.Room;
-import database.data.Account;
-import database.data.Message;
-import database.data.SecuredToken;
-import database.data.User;
+import database.data.*;
 import exception.ServerException;
 
 import java.sql.*;
@@ -349,17 +345,103 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     }
 
     @Override
-    public boolean addAccountToRoom(String accountUuid, String roomUuid) throws ServerException {
+    public boolean createInvite(Invite invite) throws ServerException {
         try {
-            // todo: enforce room limit
-            PreparedStatement stmt = dbCon.prepareStatement("UPDATE accounts SET rooms = array_append(rooms, ?::uuid) WHERE uuid = ?::uuid and ?::uuid <> all (rooms)");
-            stmt.setString(1, roomUuid);
-            stmt.setString(2, accountUuid);
-            stmt.setString(3, accountUuid);
+            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO invites (uuid, room, creator, max_join, expires, timestamp)" +
+                    "VALUES (?::uuid, ?::uuid, ?::uuid, ?, ?, ?);");
+            stmt.setString(1, invite.uuid());
+            stmt.setString(2, invite.room());
+            stmt.setString(3, invite.creator());
+            stmt.setInt(4, invite.max_join());
+            stmt.setTimestamp(5, Timestamp.from(invite.expires()));
+            stmt.setTimestamp(6, Timestamp.from(invite.timestamp()));
+
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new ServerException(e);
         }
+    }
+
+    @Override
+    public boolean deleteInvite(String inviteUuid) throws ServerException {
+        // todo
+        return false;
+    }
+
+    @Override
+    public boolean useInvite(Invite invite, String userUuid) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("UPDATE accounts SET rooms = array_append(rooms, ?::uuid) WHERE uuid = ?::uuid and ?::uuid <> all (rooms);" +
+                    "UPDATE rooms SET members = array_append(members, ?::uuid) WHERE uuid = ?::uuid;" +
+                    "UPDATE invites SET max_join = max_join - 1 WHERE uuid = ?::uuid and max_join != NULL;"); // todo: check invalid invite
+            stmt.setString(1, invite.room());
+            stmt.setString(2, userUuid);
+            stmt.setString(3, invite.room());
+            stmt.setString(4, userUuid);
+            stmt.setString(5, invite.room());
+            stmt.setString(6, invite.uuid());
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    public Invite parseInviteFromResult(ResultSet resultSet) throws SQLException {
+        return new Invite(
+                resultSet.getString("uuid"),
+                resultSet.getString("room"),
+                resultSet.getString("creator"),
+                resultSet.getInt("max_join"),
+                resultSet.getTimestamp("expires").toInstant(),
+                resultSet.getTimestamp("timestamp").toInstant()
+        );
+    }
+
+    @Override
+    public Invite getInvite(String uuid) throws ServerException {
+        try {
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM invite WHERE uuid = ?::uuid LIMIT 1");
+            stmt.setString(1, uuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            if (resultSet.next()) {
+                return parseInviteFromResult(resultSet);
+            }
+            return null;
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean sendFriendRequest(FriendRequest friendRequest) throws ServerException {
+        // todo
+        return false;
+    }
+
+    @Override
+    public FriendRequest[] getFriendRequestsToUser(String userUuid) throws ServerException {
+        // todo
+        return new FriendRequest[0];
+    }
+
+    @Override
+    public FriendRequest[] getFriendRequestsFromUser(String userUuid) throws ServerException {
+        // todo
+        return new FriendRequest[0];
+    }
+
+    @Override
+    public boolean acceptFriendRequest(FriendRequest friendRequest) throws ServerException {
+        // todo
+        return false;
+    }
+
+    @Override
+    public boolean cancelFriendRequest(FriendRequest friendRequest) throws ServerException {
+        // todo
+        return false;
     }
 
     @Override
