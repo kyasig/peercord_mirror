@@ -148,7 +148,7 @@ public class TestClient {
 
         // room creation:
 //        try {
-//            Room room = peerCordClient.createRoom("Testing 123", "password")
+//          Room room = peerCordClient.createRoom("Testing 123", "password")
 //                    .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
 //                    .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
 //                    .block();

@@ -55,10 +55,14 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	//Variables
 
-	Channel testChannel = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb")
+	/*Channel testChannel = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb")
             .flatMap(Room::getChannel)
-            .block();
+            .block();*/
+	Room testRoom = createRoom();
 
+	Channel testChannel = testRoom.getChannel()
+			.block();
+	//Channel testChannel;
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
@@ -81,9 +85,9 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	private LinkedList<Message> cachedMessages;
 
-	peercordEncryption encrypter = new peercordEncryption();
+	private peercordEncryption encrypter = new peercordEncryption();
 
-	Timer timer = new Timer(700, this);
+	private Timer timer = new Timer(700, this);
 
 
 	//Functions
@@ -100,6 +104,20 @@ public class mainSceneController implements Initializable, ActionListener {
 		timeline.getKeyFrames ().add (kf);
 		timeline.play();
 		return;
+	}
+
+	private Room createRoom() {
+      try {
+      Room room = Main.peerCordClient.createRoom("Testing 123", "password")
+                .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
+                .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
+                .block();
+      return room;
+    } catch (Exception e) {
+        System.out.println("Unexpected failure: " + e.getMessage());
+        throw new RuntimeException(e);
+      }
+
 	}
 
 	public String decrypt(Message message, peercordEncryption encrypter) {
@@ -253,6 +271,32 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
+		System.out.println(testRoom.getIterations());
+        Scanner scanner = new Scanner(System.in);
+		try {
+            if (testRoom.getStoredPassword().isEmpty() || testRoom.checkPassword(testRoom.getStoredPassword().get())) {
+                System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
+
+                boolean isValid;
+                String passAttempt;
+                do {
+                    passAttempt = scanner.nextLine();
+                    isValid = testRoom.checkPassword(passAttempt);
+                    if (!isValid) {
+                        System.out.println("Password is incorrect");
+                    }
+                } while (!isValid);
+                scanner.close();
+                System.out.println("Password is valid!");
+                //encrypter.init(passAttempt);
+            }
+		}catch (Exception e) {
+                System.out.println("Failed to hash password: " + e.getMessage());
+                throw new RuntimeException(e);
+            }
+
+            
+            
 		// start message check timer after getting messages to avoid race condition
 		getRecentMessagesOnStartup()
 				.doFinally(ignored -> timer.start())
@@ -271,6 +315,7 @@ public class mainSceneController implements Initializable, ActionListener {
 			System.out.println("Displaying Rooms");
 			updateRoomScrollPane(rooms);
 		});
+
 
 		chatTextArea.setEditable(false);
 	}

@@ -69,6 +69,13 @@ public class Room extends PeerCordObject {
     public Mono<List<String>> getMemberIDs() {
         return Mono.fromCallable(() -> Arrays.stream(members).toList());
     }
+    public int getAlgo() {
+        return algo;
+    }
+    
+    public int getIterations() {
+        return iterations;
+    }
 
     /**
      * takes the list of member ids and resolves the user account for each one in flux
