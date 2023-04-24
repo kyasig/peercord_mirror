@@ -251,22 +251,14 @@ public class ApiRequestsV1 {
     public static class RoomPostResponseContent extends ApiSuccessResponse {
         private final String uuid;
         private final long creation;
-        private final byte[] hash;
-        private final byte[] salt;
-        private final int iterations;
-        private final int algo;
 
         public RoomPostResponseContent(String uuid, long creation, byte[] hash, byte[] salt, int iterations, int algo) {
             this.uuid = uuid;
             this.creation = creation;
-            this.hash = hash;
-            this.salt = salt;
-            this.iterations = iterations;
-            this.algo = algo;
         }
 
         public Room toRoom(PeerCordClient client, RoomPostRequestContent request) {
-            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation), new String[]{client.getSelfUserUuid()}, hash, salt, iterations, algo);
+            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation), new String[]{client.getSelfUserUuid()}, request.hash, request.salt, request.iterations, request.algo);
         }
     }
 
