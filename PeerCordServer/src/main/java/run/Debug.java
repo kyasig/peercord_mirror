@@ -76,7 +76,10 @@ public class Debug {
                         " icon   text   NOT NULL," +
                         " owner   uuid   NOT NULL   REFERENCES USERS (uuid)," +
                         " creation   timestamp   NOT NULL," +
-//                        " channels   uuid[100]   NOT NULL," +
+                        " hash   bytea   NOT NULL," +
+                        " iterations   int2   NOT NULL," +
+                        " salt   bytea   NOT NULL," +
+                        " algo   int2   NOT NULL," +
                         " members   uuid[]   NOT NULL)");
 
         stmt.executeUpdate(
@@ -90,6 +93,24 @@ public class Debug {
                         " timestamp   timestamp   NOT NULL," +
                         " UNIQUE (room, uuid)," +
                         " PRIMARY KEY (room, uuid))");
+
+        stmt.executeUpdate(
+                "CREATE TABLE INVITES " +
+                        "(uuid   uuid   NOT NULL," +
+                        " room   uuid   NOT NULL     REFERENCES ROOMS (uuid)," +
+                        " creator   uuid   NOT NULL   REFERENCES USERS (uuid)," +
+                        " max_join   int2," +
+                        " expires   timestamp," +
+                        " timestamp   timestamp   NOT NULL)");
+
+        stmt.executeUpdate(
+                "CREATE TABLE FRQS " +
+                        "(requested_by   uuid   NOT NULL   REFERENCES USERS (uuid)," +
+                        " received_by   uuid   NOT NULL   REFERENCES USERS (uuid)," +
+                        " accepted   bool   NOT NULL," +
+                        " timestamp   timestamp   NOT NULL," +
+                        " UNIQUE (requested_by, received_by)," +
+                        " PRIMARY KEY (requested_by, received_by))");
 
         System.out.println("Closing statement");
         stmt.close();
