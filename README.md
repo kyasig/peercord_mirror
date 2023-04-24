@@ -33,14 +33,40 @@ Privacy: The growing threat to online security and privacy creates a need for a 
 	The goal for the professor and TA is to see that we have successfully created an application in Java that is fully functional and meets the rubric requirements, as well as to see that we have gained some value from this experience.
 
 ### Use Cases
-First Use Case:
-1. A user opens up the application on his computer.
+Casual Descriptions: 
+**1. One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. We were not able to implement image support.
+2. One user wants to start a new chat with a new friend. 
+**3. A user wants to add a friend. - Not implemented, can be considered for future work. We got rid of the friends option.
+4. One user opens up the app to check to see if he received any new messages. 
+5. A user wants to join a private room with multiple users. 
+6. A user wants to leave a room. - Will possibly be implemented
+7. A user wants to start a new room with multiple other users.
+8. A user wants to open the app and check the chat log of all the messages sent/changes done to one of the rooms that he is in. - Not implemented, can be considered for future work. 
+
+First Use Case: user wants to continue chatting with a friend
+1. A user named Brian opens up the application on his computer.
 2. He enters his username and password to log in.
 3. He wants to talk to his friend Bill so from a menu of current chats, he chooses the one with his friend Bill.
 4. He inputs the password for his chatroom with Bill.
 5. He opens the chat and sends Bill a message.
 6. He receives a message from Bill in response.
 7. After exchanging messages with Bill for a while, he is tired so he exits out of his chat with Bill and closes the app.
+
+Second Use Case: user wants to start a new chat with friend
+1. A user named Brian opens up the application on his computer.
+2. He enters his username and password to log in.
+3. He wants to start to create a new chatroom with his friend Bob.
+4. He clicks on the button to create a new chatroom. He enters a room name along with a password for that room. 
+5. This generates an invite link for the user will have to send to Bob through some third-party method.
+6. Bob accepts the invite and sends the user a message.
+
+Third Use Case: user accepts invite to chat with a friend
+1. Bob gets an email/text invite from his friend Brian to start chatting on peercord.
+2. Bob opens the peercord app. He signs up by entering a username, email, and password.
+3. Bob then clicks on the join room button and enters the invite link and password provided by Brian.
+4. A chatroom gets added to Bob's screen and he sees the messages that Brian sent.
+5. Bob sends Brian a message.
+
 
 ### Use Case Diagrams
 
