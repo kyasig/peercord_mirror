@@ -179,6 +179,13 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
 
 
     private Room parseFullRoomFromResult(ResultSet resultSet) throws SQLException {
+
+
+        byte[] hash = resultSet.getBytes("hash");
+        int iterations = resultSet.getInt("iterations");
+        byte[] salt = resultSet.getBytes("salt");
+        int algo = resultSet.getInt("algo");
+
         return new Room(
                 resultSet.getString("uuid"),
                 resultSet.getString("name"),
@@ -190,7 +197,11 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
                 Arrays.stream((UUID[]) resultSet.getArray("members").getArray())
                         .map(UUID::toString)
                         .toList()
-                        .toArray(new String[0])
+                        .toArray(new String[0]),
+                hash,
+                iterations,
+                salt,
+                algo
         );
     }
 
@@ -325,8 +336,8 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     public boolean addRoom(Room room) throws ServerException {
         try {
             // todo: enforce room limit
-            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO rooms (uuid, name, description, icon, owner, creation, members)" +
-                    "VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, array_append('{}', ?::uuid));" +
+            PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO rooms (uuid, name, description, icon, owner, creation, members, hash, iterations, salt, algo)" +
+                    "VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, array_append('{}', ?::uuid), ?, ?, ?, ?);" +
                     "UPDATE accounts SET rooms = array_append(rooms, ?::uuid) WHERE uuid = ?::uuid;");
             stmt.setString(1, room.uuid());
             stmt.setString(2, room.name());
@@ -335,8 +346,12 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
             stmt.setString(5, room.owner());
             stmt.setTimestamp(6, Timestamp.from(room.creation()));
             stmt.setString(7, room.owner());
-            stmt.setString(8, room.uuid());
-            stmt.setString(9, room.owner());
+            stmt.setBytes(8, room.hash());
+            stmt.setInt(9, room.iterations());
+            stmt.setBytes(10, room.salt());
+            stmt.setInt(11, room.algo());
+            stmt.setString(12, room.uuid());
+            stmt.setString(13, room.owner());
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {

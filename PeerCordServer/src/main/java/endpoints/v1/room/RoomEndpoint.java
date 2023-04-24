@@ -38,6 +38,11 @@ public class RoomEndpoint implements Endpoint {
         String icon;
         String owner;
         long creation;
+        String[] members;
+        byte[] hash;
+        byte[] salt;
+        Integer iterations;
+        Integer algo;
     }
 
     @Override
@@ -119,6 +124,11 @@ public class RoomEndpoint implements Endpoint {
             responseContent.creation = room.creation().getEpochSecond();
             responseContent.description = room.description();
             responseContent.owner = room.owner();
+            responseContent.members = room.members();
+            responseContent.algo = room.algo();
+            responseContent.hash = room.hash();
+            responseContent.iterations = room.iterations();
+            responseContent.salt = room.salt();
 
             // respond
             resp.setStatus(HttpServletResponse.SC_CREATED);
@@ -136,6 +146,10 @@ public class RoomEndpoint implements Endpoint {
 
     static class RoomPostRequestContent {
         String name;
+        byte[] hash;
+        byte[] salt;
+        Integer iterations;
+        Integer algo;
     }
     static class RoomPostResponseContent extends SuccessResponse {
         String uuid;
@@ -173,7 +187,7 @@ public class RoomEndpoint implements Endpoint {
         }
 
         // check required arguments
-        if (requestContent.name == null) {
+        if (requestContent.name == null || requestContent.hash == null || requestContent.salt == null || requestContent.iterations == null || requestContent.algo == null) {
             System.out.println("invalid body");
             System.out.println(requestData);
             // these arguments are required
@@ -183,11 +197,10 @@ public class RoomEndpoint implements Endpoint {
 
         // connect to database and do some data base-ing
         DatabaseWrapper db;
-        String userUuid;
         try {
             db = DatabaseWrapperFactory.getDatabaseWrapper();
 
-            userUuid = checkAuthToken(req, db);
+            String userUuid = checkAuthToken(req, db);
             if (userUuid == null) {
                 respondInvalidToken(resp);
                 return;
@@ -202,7 +215,11 @@ public class RoomEndpoint implements Endpoint {
                     userUuid,
                     Instant.now(),
                     new String[0],
-                    new String[0]
+                    new String[0],
+                    requestContent.hash,
+                    requestContent.iterations,
+                    requestContent.salt,
+                    requestContent.algo
             );
 
             if (!db.addRoom(room)) {
