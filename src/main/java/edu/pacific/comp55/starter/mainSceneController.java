@@ -137,7 +137,7 @@ public class mainSceneController implements Initializable, ActionListener {
 	}
 
 	public Mono<Void> getMostRecentMessage() {
-		if (cachedMessages != null && cachedMessages.getLast() != null) {
+		if (cachedMessages != null && cachedMessages.size() > 0 && cachedMessages.getLast() != null) {
 			return cachedMessages.getLast().getMessagesAfterThisOne(10).doOnNext(
 					message-> {
 						cachedMessages.add(message);
