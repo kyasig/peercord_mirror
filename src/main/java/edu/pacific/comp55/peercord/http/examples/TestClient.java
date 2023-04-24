@@ -137,6 +137,15 @@ public class TestClient {
             throw new RuntimeException(e);
         }
 
+
+        // getting room's members
+        System.out.println("\nPrinting members of " + room.getName());
+        room.getMembers().map(User::getUsername)
+                .onErrorResume(t -> Mono.fromCallable(() -> "[[[ Failed to fetch user ]]]"))
+                .doOnNext(System.out::println)
+                .blockLast();
+
+
         // room creation:
 //        try {
 //            Room room = peerCordClient.createRoom("Testing 123", "password")
