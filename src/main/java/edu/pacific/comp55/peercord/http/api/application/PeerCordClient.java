@@ -16,6 +16,7 @@ import edu.pacific.comp55.peercord.http.api.data.response.ApiSuccessResponse;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import edu.pacific.comp55.peercord.http.api.exception.UnexpectedResponseException;
 import com.google.gson.Gson;
+import edu.pacific.comp55.peercord.http.util.RoomPasswordV1Util;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.MonoSink;
 
@@ -26,6 +27,8 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Optional;
+
+import static edu.pacific.comp55.peercord.http.api.data.EncryptionPasswordType.PASSWORD_VERSION_1;
 
 public class PeerCordClient {
     private final HttpClient client;
@@ -119,18 +122,26 @@ public class PeerCordClient {
     /**
      * create a room
      */
-    public Mono<Room> createRoom(String name) {
+    public Mono<Room> createRoom(String name, String password) throws Exception {
+
+        int algo = PASSWORD_VERSION_1;
+        int iterations = 1024; // v1 uses 1024 iterations
+        byte[] salt = RoomPasswordV1Util.generateSecureSalt(algo);
+        byte[] hash = RoomPasswordV1Util.hashPassword(password, salt, algo, iterations);
+
         ApiRequestsV1.RoomPostRequestContent req =
                 new ApiRequestsV1
-                        .RoomPostRequestContent()
-                        .setName(name);
+                        .RoomPostRequestContent(name, hash, salt, iterations, algo);
         return doAsyncApiRequest(
                 "/api/v1/room",
                 "POST",
                 req,
                 ApiRequestsV1.RoomPostResponseContent.class)
                 .map(r -> r.toRoom(this, req))
-                .doOnNext(clientCache::insertCache)
+                .doOnNext(room -> {
+                    clientCache.insertCache(room);
+                    data.getRoomUuidToPasswordMap().put(room.getUuid(), password);
+                })
                 .checkpoint();
     }
 
@@ -176,8 +187,9 @@ public class PeerCordClient {
                 .checkpoint();
     }
 
-
-
+    public PeerCordStoredData getData() {
+        return data;
+    }
 
     public Mono<ApiSuccessResponse> createAccount(String username, String email, String password) {
          return doAsyncApiRequest(

@@ -147,13 +147,23 @@ public class ApiRequestsV1 {
         private final String icon;
         private final String owner;
         private final long creation;
+        private final String[] members;
+        private final byte[] hash;
+        private final byte[] salt;
+        private final int iterations;
+        private final int algo;
 
-        public RoomGetResponseContent(String name, String description, String icon, String owner, long creation) {
+        public RoomGetResponseContent(String name, String description, String icon, String owner, long creation, String[] members, byte[] hash, byte[] salt, int iterations, int algo) {
             this.name = name;
             this.description = description;
             this.icon = icon;
             this.owner = owner;
             this.creation = creation;
+            this.members = members;
+            this.hash = hash;
+            this.salt = salt;
+            this.iterations = iterations;
+            this.algo = algo;
         }
 
         public String getName() {
@@ -176,40 +186,87 @@ public class ApiRequestsV1 {
             return creation;
         }
 
+        public String[] getMembers() {
+            return members;
+        }
+
+        public byte[] getHash() {
+            return hash;
+        }
+
+        public byte[] getSalt() {
+            return salt;
+        }
+
+        public int getIterations() {
+            return iterations;
+        }
+
+        public int getAlgo() {
+            return algo;
+        }
+
         public Room toRoom(PeerCordClient client, RoomGetRequestContent request) {
-            return new Room(client, request.uuid, name, description, icon, owner, Instant.ofEpochSecond(creation));
+            return new Room(client, request.uuid, name, description, icon, owner, Instant.ofEpochSecond(creation), members, hash, salt, iterations, algo);
         }
     }
 
     // POST
     public static class RoomPostRequestContent extends ApiRequest {
-        private String name;
+        private final String name;
+        private final byte[] hash;
+        private final byte[] salt;
+        private final int iterations;
+        private final int algo;
 
-        public RoomPostRequestContent() {
-
+        public RoomPostRequestContent(String name, byte[] hash, byte[] salt, int iterations, int algo) {
+            this.name = name;
+            this.hash = hash;
+            this.salt = salt;
+            this.iterations = iterations;
+            this.algo = algo;
         }
 
         public String getName() {
             return name;
         }
 
-        public RoomPostRequestContent setName(String name) {
-            this.name = name;
-            return this;
+        public byte[] getHash() {
+            return hash;
+        }
+
+        public byte[] getSalt() {
+            return salt;
+        }
+
+        public int getIterations() {
+            return iterations;
+        }
+
+        public int getAlgo() {
+            return algo;
         }
     }
 
     public static class RoomPostResponseContent extends ApiSuccessResponse {
         private final String uuid;
         private final long creation;
+        private final byte[] hash;
+        private final byte[] salt;
+        private final int iterations;
+        private final int algo;
 
-        public RoomPostResponseContent(String uuid, long creation) {
+        public RoomPostResponseContent(String uuid, long creation, byte[] hash, byte[] salt, int iterations, int algo) {
             this.uuid = uuid;
             this.creation = creation;
+            this.hash = hash;
+            this.salt = salt;
+            this.iterations = iterations;
+            this.algo = algo;
         }
 
         public Room toRoom(PeerCordClient client, RoomPostRequestContent request) {
-            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation));
+            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation), new String[]{client.getSelfUserUuid()}, hash, salt, iterations, algo);
         }
     }
 
