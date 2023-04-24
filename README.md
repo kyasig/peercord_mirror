@@ -69,7 +69,7 @@ Third Use Case: user accepts invite to chat with a friend
 
 
 ### Use Case Diagrams
-
+![](media/use_case.png)
 
 # 3. Class Diagram and Interface Specification - need brand new uml diagrams - one for client, one for server
 ### Class Diagrams
