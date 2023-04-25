@@ -141,6 +141,7 @@ public class PeerCordClient {
                 .doOnNext(room -> {
                     clientCache.insertCache(room);
                     data.getRoomUuidToPasswordMap().put(room.getUuid(), password);
+                    data.save();
                 })
                 .checkpoint();
     }
@@ -218,7 +219,8 @@ public class PeerCordClient {
         return doAsyncApiRequest("/api/auth/v1/login", "GET", null, ApiAuthRequestsV1.LoginResponseContent.class, authString)
                 .doOnSuccess(r -> {
                     data.setAuthenticationToken(r.getSession_token());
-                    data.setAccountUuid(r.getAccount_uuid());
+                    data.setAccountUuid(r.getAccount_uuid())
+                    .save();
                 }).checkpoint();
     }
 

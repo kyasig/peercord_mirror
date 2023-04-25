@@ -108,6 +108,7 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	private Room createRoom() {
       try {
+      Scanner scanner = new Scanner(System.in);
       Room room = Main.peerCordClient.createRoom("Testing 123", "password")
                 .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
                 .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
@@ -288,6 +289,8 @@ public class mainSceneController implements Initializable, ActionListener {
                 } while (!isValid);
                 scanner.close();
                 System.out.println("Password is valid!");
+                Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
+                Main.peerCordClient.getData().save();
                 //encrypter.init(passAttempt);
             }
 		}catch (Exception e) {
