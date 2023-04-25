@@ -274,7 +274,7 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void initialize(URL arg0, ResourceBundle arg1) {
         Scanner scanner = new Scanner(System.in);
 		try {
-            if (testRoom.getStoredPassword().isEmpty() || testRoom.checkPassword(testRoom.getStoredPassword().get())) {
+            if (testRoom.getStoredPassword().isEmpty() || !testRoom.checkPassword(testRoom.getStoredPassword().get())) {
                 System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
 
                 boolean isValid;
