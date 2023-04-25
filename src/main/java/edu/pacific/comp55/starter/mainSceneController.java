@@ -16,6 +16,7 @@ import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
+import edu.pacific.comp55.peercord.http.api.exception.ApiException;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -89,6 +90,7 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	private Timer timer = new Timer(700, this);
 
+	private Map<String, Button> roomUuidToSidebarButton;
 
 	//Functions
 
@@ -255,57 +257,101 @@ public class mainSceneController implements Initializable, ActionListener {
     }
 
 	public void updateRoomScrollPane(List<Room> rooms) {
-
 		Platform.runLater(() -> {
+			roomsVBox.getChildren().removeAll();
+
+
 			for (int i = 0; i < rooms.size(); ++i) {
 				Button box = new Button();
 				box.setPrefWidth(127);
 				box.setPrefHeight(94);
-				box.setText(rooms.get(i).getName());
+				Room newRoom = rooms.get(i);
+				box.setText(newRoom.getName());
 				box.setStyle("-fx-background-color:#8082ad");
+				int finalI = i;
+				roomUuidToSidebarButton.put(newRoom.getUuid(), box);
+				box.onMouseClickedProperty().set(e -> {
+					try {
+						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
+					} catch (NullPointerException ignored) {}
+
+					box.setStyle("-fx-background-color:#60629d");
+					chatTextArea.clear();
+					chatTextArea.setText("loading...");
+
+					rooms.get(finalI).update().subscribe(
+							room -> {
+								testRoom = room;
+								testChannel = room.getChannel().block();
+								refresh();
+							},
+							throwable -> {
+								if (throwable instanceof ApiException ex) {
+									chatTextArea.setText("\nProblem loading: " + ex.getMessage());
+								} else {
+									chatTextArea.setText("\nFailed to load: " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage());
+								}
+							}
+					);
+				});
+
 				roomsVBox.getChildren().add(0,box);
 			}
 		});
 
 	}
 
+	public void refresh() {
+		chatTextArea.clear();
 
-	@Override
-	public void initialize(URL arg0, ResourceBundle arg1) {
-        Scanner scanner = new Scanner(System.in);
+		Scanner scanner = new Scanner(System.in);
 		try {
-            if (testRoom.getStoredPassword().isEmpty() || !testRoom.checkPassword(testRoom.getStoredPassword().get())) {
-                System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
+			if (testRoom.getStoredPassword().isEmpty() || !testRoom.checkPassword(testRoom.getStoredPassword().get())) {
+				System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
 
-                boolean isValid;
-                String passAttempt;
-                do {
-                    passAttempt = scanner.nextLine();
-                    isValid = testRoom.checkPassword(passAttempt);
-                    if (!isValid) {
-                        System.out.println("Password is incorrect");
-                    }
-                } while (!isValid);
-                scanner.close();
-                System.out.println("Password is valid!");
-                Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
-                Main.peerCordClient.getData().save();
-                //encrypter.init(passAttempt);
-            }
-		}catch (Exception e) {
-                System.out.println("Failed to hash password: " + e.getMessage());
-                throw new RuntimeException(e);
-            }
+				boolean isValid;
+				String passAttempt;
+				do {
+					passAttempt = scanner.nextLine();
+					isValid = testRoom.checkPassword(passAttempt);
+					if (!isValid) {
+						System.out.println("Password is incorrect");
+					}
+				} while (!isValid);
+				scanner.close();
+				System.out.println("Password is valid!");
+				Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
+				Main.peerCordClient.getData().save();
+				//encrypter.init(passAttempt);
+			}
+		}catch (Exception exe) {
+			System.out.println("Failed to hash password: " + exe.getMessage());
+			throw new RuntimeException(exe);
+		}
+		chatTextArea.clear();
 
-            
-            
 		// start message check timer after getting messages to avoid race condition
 		getRecentMessagesOnStartup()
 				.doFinally(ignored -> timer.start())
 				.subscribe();
+	}
 
-		// init room scroll pane
-		roomScrollPane();
+	public void refreshRooms() {
+		System.out.println("Getting rooms");
+		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {
+			// rooms are already cached in the client, no need for caching them here
+			List<Room> rooms = account.getRooms()
+					.collectList().blockOptional().orElseThrow();
+
+			// this needs to be inside the subscribe now, otherwise it gets called before the rooms are fetched
+			System.out.println("Displaying Rooms");
+			updateRoomScrollPane(rooms);
+		});
+	}
+
+	@Override
+	public void initialize(URL arg0, ResourceBundle arg1) {
+		roomUuidToSidebarButton = new HashMap<>();
 
 		System.out.println("Getting rooms");
 		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {
@@ -317,6 +363,11 @@ public class mainSceneController implements Initializable, ActionListener {
 			System.out.println("Displaying Rooms");
 			updateRoomScrollPane(rooms);
 		});
+
+		chatTextArea.setText("<-- Click a room to chat");
+
+		// init room scroll pane
+		roomScrollPane();
 
 
 		chatTextArea.setEditable(false);
