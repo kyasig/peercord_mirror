@@ -74,5 +74,16 @@ public class PeerCordStoredData {
     		return PeerCordStoredData.getDefault();
     	}
     }
+    public static boolean logout() {
+    	try {
+    	    BufferedWriter writer = new BufferedWriter(new FileWriter("data.json"));
+    	    writer.write("");  
+    	    writer.close();
+        	return true;
+    	}catch(Exception e) {
+    		e.printStackTrace();
+    		return false;
+    	}
+    }
 
 }
