@@ -58,8 +58,8 @@ public class mainSceneController implements Initializable, ActionListener {
 	/*Channel testChannel = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb")
             .flatMap(Room::getChannel)
             .block();*/
-	Room testRoom = createRoom();
-
+	Room testRoom = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb").block();
+	
 	Channel testChannel = testRoom.getChannel()
 			.block();
 	//Channel testChannel;
@@ -272,7 +272,6 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
-		System.out.println(testRoom.getIterations());
         Scanner scanner = new Scanner(System.in);
 		try {
             if (testRoom.getStoredPassword().isEmpty() || testRoom.checkPassword(testRoom.getStoredPassword().get())) {
