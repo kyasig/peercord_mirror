@@ -46,6 +46,7 @@ public interface DatabaseWrapper extends AutoCloseable {
     boolean deleteInvite(String inviteUuid) throws ServerException;
     boolean useInvite(Invite invite, String userUuid) throws ServerException;
     Invite getInvite(String uuid) throws ServerException;
+    String[] getInvitesForRoom(String roomUuid) throws ServerException;
 
     // Frqs
     boolean sendFriendRequest(FriendRequest friendRequest) throws ServerException;

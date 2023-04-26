@@ -430,6 +430,25 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     }
 
     @Override
+    public String[] getInvitesForRoom(String roomUuid) throws ServerException {
+        try {
+            List<String> uuids = new ArrayList<>();
+
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid FROM invite WHERE room = ?::uuid");
+            stmt.setString(1, roomUuid);
+            ResultSet resultSet = stmt.executeQuery();
+
+            while (resultSet.next()) {
+                uuids.add(resultSet.getString("uuid"));
+            }
+            return uuids.toArray(new String[0]);
+
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
     public boolean sendFriendRequest(FriendRequest friendRequest) throws ServerException {
         // todo
         return false;
