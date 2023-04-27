@@ -32,8 +32,8 @@ public class InviteEndpoint implements Endpoint {
         String room;
         String room_name;
         String creator;
-        int max_join;
-        long expires;
+        Integer max_join;
+        Long expires;
         long timestamp;
     }
     @Override
@@ -115,11 +115,10 @@ public class InviteEndpoint implements Endpoint {
                 return;
             }
 
-
             // generate and send response
             InviteGetResponseContent responseContent = new InviteGetResponseContent();
             responseContent.creator = invite.creator();
-            responseContent.expires = invite.expires().getEpochSecond();
+            responseContent.expires = invite.expires() == null ? null : invite.expires().getEpochSecond();
             responseContent.timestamp = invite.timestamp().getEpochSecond();
             responseContent.room = invite.room();
             responseContent.room_name = room.name();
@@ -245,7 +244,7 @@ public class InviteEndpoint implements Endpoint {
         Integer uses;
     }
     static class InvitePutResponseContent extends SuccessResponse {
-        String invite_uuid;
+        String uuid;
         long timestamp;
     }
     @Override
@@ -291,7 +290,7 @@ public class InviteEndpoint implements Endpoint {
         }
 
         // update 0 uses to null
-        if (requestContent.uses >= 0) requestContent.uses = null;
+        if (requestContent.uses != null && requestContent.uses >= 0) requestContent.uses = null;
 
         // make sure the invite expires after its creation
         if (requestContent.expire != null) {
@@ -353,7 +352,7 @@ public class InviteEndpoint implements Endpoint {
 
             // generate and send response
             InvitePutResponseContent responseContent = new InvitePutResponseContent();
-            responseContent.invite_uuid = invite.uuid();
+            responseContent.uuid = invite.uuid();
             responseContent.timestamp = received.getEpochSecond();
 
             resp.setStatus(HttpServletResponse.SC_CREATED);

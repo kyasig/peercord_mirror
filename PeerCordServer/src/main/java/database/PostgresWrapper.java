@@ -368,8 +368,16 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
             stmt.setString(1, invite.uuid());
             stmt.setString(2, invite.room());
             stmt.setString(3, invite.creator());
-            stmt.setInt(4, invite.max_join());
-            stmt.setTimestamp(5, Timestamp.from(invite.expires()));
+            if (invite.max_join() == null) {
+                stmt.setNull(4, Types.INTEGER);
+            } else {
+                stmt.setInt(4, invite.max_join());
+            }
+            if (invite.expires() == null) {
+                stmt.setNull(5, Types.TIMESTAMP);
+            } else {
+                stmt.setTimestamp(5, Timestamp.from(invite.expires()));
+            }
             stmt.setTimestamp(6, Timestamp.from(invite.timestamp()));
 
             return stmt.executeUpdate() > 0;
@@ -403,12 +411,17 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     }
 
     public Invite parseInviteFromResult(ResultSet resultSet) throws SQLException {
+
+        // WHY IS THIS NOT DEFAULT BEHAVIOR WTF
+        Integer max_join = resultSet.getInt("max_join");
+        if (resultSet.wasNull()) max_join = null;
+
         return new Invite(
                 resultSet.getString("uuid"),
                 resultSet.getString("room"),
                 resultSet.getString("creator"),
-                resultSet.getInt("max_join"),
-                resultSet.getTimestamp("expires").toInstant(),
+                max_join,
+                resultSet.getTimestamp("expires") == null ? null : resultSet.getTimestamp("expires").toInstant(),
                 resultSet.getTimestamp("timestamp").toInstant()
         );
     }
@@ -416,7 +429,7 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     @Override
     public Invite getInvite(String uuid) throws ServerException {
         try {
-            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM invite WHERE uuid = ?::uuid LIMIT 1");
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM invites WHERE uuid = ?::uuid LIMIT 1");
             stmt.setString(1, uuid);
             ResultSet resultSet = stmt.executeQuery();
 
@@ -435,7 +448,7 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
         try {
             List<String> uuids = new ArrayList<>();
 
-            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid FROM invite WHERE room = ?::uuid");
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT uuid FROM invites WHERE room = ?::uuid");
             stmt.setString(1, roomUuid);
             ResultSet resultSet = stmt.executeQuery();
 

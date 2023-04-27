@@ -77,6 +77,26 @@ public class Room extends PeerCordObject {
         return iterations;
     }
 
+    public Mono<Invite> createInvite(Instant expiration, Integer max_joins) {
+        ApiRequestsV1.InvitePutRequestContent req = new ApiRequestsV1.InvitePutRequestContent(uuid, expiration == null ? null : expiration.getEpochSecond(), max_joins);
+        return getPeerCordClient().doAsyncApiRequest(
+                        "/api/v1/invite",
+                        "PUT",
+                        req,
+                        ApiRequestsV1.InvitePutResponseContent.class)
+                .flatMap(i -> i.toInvite(getPeerCordClient(), req))
+                .checkpoint();
+    }
+    public Mono<Invite> createInvite(Instant expiration) {
+        return createInvite(expiration, null);
+    }
+    public Mono<Invite> createInvite(Integer max_joins) {
+        return createInvite(null, max_joins);
+    }
+    public Mono<Invite> createInvite() {
+        return createInvite(null, null);
+    }
+
     /**
      * takes the list of member ids and resolves the user account for each one in flux
      * the advantage of using flux is that if there's 1000 members, and you only need like 10 of them to show on the
