@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -41,7 +42,8 @@ public class SettingSceneController implements Initializable {
     @FXML
     private Button settingCloseButton;
     
-    
+    @FXML
+    private Button logoutButton;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -67,5 +69,11 @@ public class SettingSceneController implements Initializable {
         timeline.setOnFinished(event -> parentContainer.getChildren().remove(parentContainer));
         timeline.play();
 	}
+    
+    @FXML
+    public void logOut() {
+    	boolean loggedout = Main.peerCordClient.getData().logout();
+    	if(! loggedout) System.out.println("failed to logout");
+    }
 
 }
