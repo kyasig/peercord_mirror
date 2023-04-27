@@ -6,6 +6,7 @@ import database.data.*;
 import exception.ServerException;
 
 import java.sql.*;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -259,12 +260,12 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     }
 
     @Override
-    public List<Message> getMessagesInChannelAroundTimestamp(String room_uuid, String channel_uuid, long timestamp, int limit, boolean before) throws ServerException {
+    public List<Message> getMessagesInChannelAroundTimestamp(String room_uuid, String channel_uuid, long timestamp, int nanoseconds, int limit, boolean before) throws ServerException {
         try {
-            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM messages WHERE room = ?::uuid AND channel = ?::uuid AND timestamp " + (before ? "<=" : ">") + " to_timestamp(?) ORDER BY timestamp ASC LIMIT ?;");
+            PreparedStatement stmt = dbCon.prepareStatement("SELECT * FROM messages WHERE room = ?::uuid AND channel = ?::uuid AND timestamp " + (before ? "<=" : ">") + " ? ORDER BY timestamp ASC LIMIT ?;");
             stmt.setString(1, room_uuid);
             stmt.setString(2, channel_uuid);
-            stmt.setLong(3, timestamp);
+            stmt.setTimestamp(3, Timestamp.from(Instant.ofEpochSecond(timestamp, nanoseconds)));
             stmt.setInt(4, limit);
 
             ResultSet resultSet = stmt.executeQuery();

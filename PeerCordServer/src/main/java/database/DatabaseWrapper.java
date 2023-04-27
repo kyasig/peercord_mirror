@@ -27,7 +27,7 @@ public interface DatabaseWrapper extends AutoCloseable {
 
     // messages
     List<Message> getRecentMessagesInChannel(String room_uuid, String channel_uuid, int limit) throws ServerException;
-    List<Message> getMessagesInChannelAroundTimestamp(String room_uuid, String channel_uuid, long timestamp, int limit, boolean before) throws ServerException;
+    List<Message> getMessagesInChannelAroundTimestamp(String room_uuid, String channel_uuid, long timestamp, int nanoseconds, int limit, boolean before) throws ServerException;
 
 
     // add

@@ -27,6 +27,7 @@ public class MessageEndpoint implements Endpoint {
         String room_uuid;
         String channel_uuid;
         Long timestamp;
+        Integer nanosecond_offset;
         Boolean before;
         Integer max_number;
         // attachments don't exist yet
@@ -87,6 +88,9 @@ public class MessageEndpoint implements Endpoint {
         if (requestContent.max_number > 100) requestContent.max_number = 100;
         else if (requestContent.max_number < 1) requestContent.max_number = 1;
 
+        // ensure nanosecond exists
+        if (requestContent.nanosecond_offset == null) requestContent.nanosecond_offset = 0;
+
         // default to "after" if timestamp is specified with no "before" value
         if (requestContent.timestamp != null && requestContent.before == null) requestContent.before = false;
 
@@ -95,7 +99,7 @@ public class MessageEndpoint implements Endpoint {
         DatabaseWrapper db;
         try {
 
-            // todo: disallow blank messages
+            // todo: also make it so users cant send in rooms they're not in (ideally implement this with caching)
 
             db = DatabaseWrapperFactory.getDatabaseWrapper();
 
@@ -108,7 +112,7 @@ public class MessageEndpoint implements Endpoint {
             // actually get the messages
             List<Message> messages;
             if (requestContent.timestamp != null) {
-                messages = db.getMessagesInChannelAroundTimestamp(requestContent.room_uuid, requestContent.channel_uuid, requestContent.timestamp, requestContent.max_number, requestContent.before);
+                messages = db.getMessagesInChannelAroundTimestamp(requestContent.room_uuid, requestContent.channel_uuid, requestContent.timestamp, requestContent.nanosecond_offset, requestContent.max_number, requestContent.before);
             } else {
                 messages = db.getRecentMessagesInChannel(requestContent.room_uuid, requestContent.channel_uuid, requestContent.max_number);
             }
@@ -147,6 +151,7 @@ public class MessageEndpoint implements Endpoint {
     static class MessagePostResponseContent extends SuccessResponse {
         String message_uuid;
         long timestamp;
+        Integer nanosecond_offset;
     }
     @Override
     public void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -208,11 +213,11 @@ public class MessageEndpoint implements Endpoint {
 
         // connect to database and do some data base-ing
         DatabaseWrapper db;
-        String userUuid;
         try {
             db = DatabaseWrapperFactory.getDatabaseWrapper();
 
-            userUuid = checkAuthToken(req, db);
+
+            String userUuid = checkAuthToken(req, db);
             if (userUuid == null) {
                 respondInvalidToken(resp);
                 return;
@@ -237,6 +242,7 @@ public class MessageEndpoint implements Endpoint {
             MessagePostResponseContent responseContent = new MessagePostResponseContent();
             responseContent.message_uuid = messageUUID.toString();
             responseContent.timestamp = received.getEpochSecond();
+            responseContent.nanosecond_offset = received.getNano();
 
             resp.setStatus(HttpServletResponse.SC_CREATED);
             resp.getOutputStream().print(gson.toJson(responseContent));
