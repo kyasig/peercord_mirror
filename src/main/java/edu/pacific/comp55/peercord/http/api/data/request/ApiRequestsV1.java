@@ -147,13 +147,23 @@ public class ApiRequestsV1 {
         private final String icon;
         private final String owner;
         private final long creation;
+        private final String[] members;
+        private final byte[] hash;
+        private final byte[] salt;
+        private final int iterations;
+        private final int algo;
 
-        public RoomGetResponseContent(String name, String description, String icon, String owner, long creation) {
+        public RoomGetResponseContent(String name, String description, String icon, String owner, long creation, String[] members, byte[] hash, byte[] salt, int iterations, int algo) {
             this.name = name;
             this.description = description;
             this.icon = icon;
             this.owner = owner;
             this.creation = creation;
+            this.members = members;
+            this.hash = hash;
+            this.salt = salt;
+            this.iterations = iterations;
+            this.algo = algo;
         }
 
         public String getName() {
@@ -176,26 +186,65 @@ public class ApiRequestsV1 {
             return creation;
         }
 
+        public String[] getMembers() {
+            return members;
+        }
+
+        public byte[] getHash() {
+            return hash;
+        }
+
+        public byte[] getSalt() {
+            return salt;
+        }
+
+        public int getIterations() {
+            return iterations;
+        }
+
+        public int getAlgo() {
+            return algo;
+        }
+
         public Room toRoom(PeerCordClient client, RoomGetRequestContent request) {
-            return new Room(client, request.uuid, name, description, icon, owner, Instant.ofEpochSecond(creation));
+            return new Room(client, request.uuid, name, description, icon, owner, Instant.ofEpochSecond(creation), members, hash, salt, iterations, algo);
         }
     }
 
     // POST
     public static class RoomPostRequestContent extends ApiRequest {
-        private String name;
+        private final String name;
+        private final byte[] hash;
+        private final byte[] salt;
+        private final int iterations;
+        private final int algo;
 
-        public RoomPostRequestContent() {
-
+        public RoomPostRequestContent(String name, byte[] hash, byte[] salt, int iterations, int algo) {
+            this.name = name;
+            this.hash = hash;
+            this.salt = salt;
+            this.iterations = iterations;
+            this.algo = algo;
         }
 
         public String getName() {
             return name;
         }
 
-        public RoomPostRequestContent setName(String name) {
-            this.name = name;
-            return this;
+        public byte[] getHash() {
+            return hash;
+        }
+
+        public byte[] getSalt() {
+            return salt;
+        }
+
+        public int getIterations() {
+            return iterations;
+        }
+
+        public int getAlgo() {
+            return algo;
         }
     }
 
@@ -203,13 +252,13 @@ public class ApiRequestsV1 {
         private final String uuid;
         private final long creation;
 
-        public RoomPostResponseContent(String uuid, long creation) {
+        public RoomPostResponseContent(String uuid, long creation, byte[] hash, byte[] salt, int iterations, int algo) {
             this.uuid = uuid;
             this.creation = creation;
         }
 
         public Room toRoom(PeerCordClient client, RoomPostRequestContent request) {
-            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation));
+            return new Room(client, uuid, request.name, "", "", client.getSelfUserUuid(), Instant.ofEpochSecond(creation), new String[]{client.getSelfUserUuid()}, request.hash, request.salt, request.iterations, request.algo);
         }
     }
 
@@ -251,6 +300,7 @@ public class ApiRequestsV1 {
         private String room_uuid;
         private String channel_uuid;
         private Long timestamp;
+        private Integer nanosecond_offset;
         private Boolean before;
         private Integer max_number;
 
@@ -301,6 +351,15 @@ public class ApiRequestsV1 {
             this.max_number = max_number;
             return this;
         }
+
+        public Integer getNanosecond_offset() {
+            return nanosecond_offset;
+        }
+
+        public ChannelMessagesGetRequestContent setNanosecond_offset(Integer nanosecond_offset) {
+            this.nanosecond_offset = nanosecond_offset;
+            return this;
+        }
     }
     public static class ChannelMessagesGetResponseContent extends ApiSuccessResponse {
         private final ApiMessage[] messages;
@@ -313,9 +372,9 @@ public class ApiRequestsV1 {
             return messages;
         }
     }
-    public record ApiMessage(String uuid, String channel, String room, String author, String content, Integer encryption, Long timestamp) {
+    public record ApiMessage(String uuid, String channel, String room, String author, String content, Integer encryption, Long timestamp, Integer nanosecond_offset) {
         public Message toMessage(PeerCordClient client) {
-            return new Message(client, uuid, channel, room, author, Base64.getDecoder().decode(content), encryption, Instant.ofEpochSecond(timestamp));
+            return new Message(client, uuid, channel, room, author, Base64.getDecoder().decode(content), encryption, Instant.ofEpochSecond(timestamp, nanosecond_offset));
         }
     }
 
@@ -367,10 +426,12 @@ public class ApiRequestsV1 {
     public static class MessageSendInChannelResponseContent extends ApiSuccessResponse {
         private final String message_uuid;
         private final Long timestamp;
+        private final Integer nanosecond_offset;
 
-        public MessageSendInChannelResponseContent(String message_uuid, Long timestamp) {
+        public MessageSendInChannelResponseContent(String message_uuid, Long timestamp, Integer nanosecond_offset) {
             this.message_uuid = message_uuid;
             this.timestamp = timestamp;
+            this.nanosecond_offset = nanosecond_offset;
         }
 
         public String getMessage_uuid() {
@@ -379,6 +440,10 @@ public class ApiRequestsV1 {
 
         public Long getTimestamp() {
             return timestamp;
+        }
+
+        public Integer getNanosecond_offset() {
+            return nanosecond_offset;
         }
 
         public Message toMessage(PeerCordClient client, MessageSendInChannelRequestContent requestContent) {
@@ -390,7 +455,7 @@ public class ApiRequestsV1 {
                     client.getSelfUserUuid(),
                     Base64.getDecoder().decode(requestContent.encrypted_content),
                     requestContent.encryption_type,
-                    Instant.ofEpochSecond(timestamp)
+                    Instant.ofEpochSecond(timestamp, nanosecond_offset)
             );
         }
     }

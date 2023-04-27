@@ -81,7 +81,8 @@ public class Channel extends PeerCordObject {
                                 .setChannel_uuid(uuid)
                                 .setMax_number(count)
                                 .setBefore(before)
-                                .setTimestamp(timestamp.getEpochSecond()),
+                                .setTimestamp(timestamp.getEpochSecond())
+                                .setNanosecond_offset(timestamp.getNano()),
                         ApiRequestsV1.ChannelMessagesGetResponseContent.class)
                 .flatMapIterable(r -> Arrays.stream(r.getMessages())
                         .map(m -> m.toMessage(this.getPeerCordClient()))

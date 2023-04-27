@@ -115,13 +115,47 @@ public class TestClient {
         System.out.println("selected " + room.getName());
         Channel testChannel = room.getChannel().blockOptional().orElseThrow();
 
+        try {
+            if (room.getStoredPassword().isEmpty() || room.checkPassword(room.getStoredPassword().get())) {
+                System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
+
+                boolean isValid;
+                String passAttempt;
+                do {
+                    passAttempt = scanner.nextLine();
+                    isValid = room.checkPassword(passAttempt);
+                    if (!isValid) {
+                        System.out.println("Password is incorrect");
+                    }
+                } while (!isValid);
+
+                System.out.println("Password is valid!");
+                peerCordClient.getData().getRoomUuidToPasswordMap().put(room.getUuid(), passAttempt);
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to hash password: " + e.getMessage());
+            throw new RuntimeException(e);
+        }
+
+
+        // getting room's members
+        System.out.println("\nPrinting members of " + room.getName());
+        room.getMembers().map(User::getUsername)
+                .onErrorResume(t -> Mono.fromCallable(() -> "[[[ Failed to fetch user ]]]"))
+                .doOnNext(System.out::println)
+                .blockLast();
+
 
         // room creation:
-//        Room room = peerCordClient.createRoom("Testing 123")
-//                .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
-//                .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
-//                .block();
-
+//        try {
+//          Room room = peerCordClient.createRoom("Testing 123", "password")
+//                    .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
+//                    .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
+//                    .block();
+//        } catch (Exception e) {
+//            System.out.println("Unexpected failure: " + e.getMessage());
+//            throw new RuntimeException(e);
+//        }
 
         /*
         // fetching a room: (I will make "get all joined rooms" and "get room members" endpoints or something soon)

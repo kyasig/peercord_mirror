@@ -1,11 +1,17 @@
 package edu.pacific.comp55.peercord.http.api.data.application;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
+import edu.pacific.comp55.peercord.http.api.data.request.ApiRequestsV1;
+import edu.pacific.comp55.peercord.http.util.RoomPasswordV1Util;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
+import static edu.pacific.comp55.peercord.http.api.data.EncryptionPasswordType.PASSWORD_VERSION_1;
 
 public class Room extends PeerCordObject {
 
@@ -15,8 +21,13 @@ public class Room extends PeerCordObject {
     private final String icon;
     private final String owner;
     private final Instant creation;
+    private final String[] members;
+    private final byte[] hash;
+    private final byte[] salt;
+    private final int iterations;
+    private final int algo;
 
-    public Room(PeerCordClient peerCordClient, String uuid, String name, String description, String icon, String owner, Instant creation) {
+    public Room(PeerCordClient peerCordClient, String uuid, String name, String description, String icon, String owner, Instant creation, String[] members, byte[] hash, byte[] salt, int iterations, int algo) {
         super(peerCordClient);
         this.uuid = uuid;
         this.name = name;
@@ -24,6 +35,11 @@ public class Room extends PeerCordObject {
         this.icon = icon;
         this.owner = owner;
         this.creation = creation;
+        this.members = members;
+        this.hash = hash;
+        this.salt = salt;
+        this.iterations = iterations;
+        this.algo = algo;
     }
 
     public String getUuid() {
@@ -51,8 +67,14 @@ public class Room extends PeerCordObject {
     }
 
     public Mono<List<String>> getMemberIDs() {
-        // todo
-        return Mono.empty();
+        return Mono.fromCallable(() -> Arrays.stream(members).toList());
+    }
+    public int getAlgo() {
+        return algo;
+    }
+    
+    public int getIterations() {
+        return iterations;
     }
 
     /**
@@ -76,6 +98,15 @@ public class Room extends PeerCordObject {
         return Mono.fromCallable(
                 () -> new Channel(getPeerCordClient(), getUuid(), getUuid(), getCreation())
         );
+    }
+
+    public boolean checkPassword(String password) throws Exception {
+        return RoomPasswordV1Util.checkPassword(hash, password, salt, algo, iterations);
+    }
+
+    public Optional<String> getStoredPassword() {
+        String stored = getPeerCordClient().getData().getRoomUuidToPasswordMap().getOrDefault(uuid, null);
+        return stored == null ? Optional.empty() : Optional.of(stored);
     }
 
     public Instant getCreation() {

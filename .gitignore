@@ -38,3 +38,7 @@ target/
 # prevent eclipse from breaking everything
 .classpath
 
+
+# peercord
+data.json
+

@@ -88,8 +88,31 @@ public class TestOtherClient {
 
         Room room = rooms.get(Integer.parseInt(roomNo));
         System.out.println("selected " + room.getName());
-        Channel testChannel = room.getChannel().blockOptional().orElseThrow();
 
+
+        try {
+            if (room.getStoredPassword().isEmpty() || room.checkPassword(room.getStoredPassword().get())) {
+                System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
+
+                boolean isValid;
+                String passAttempt;
+                do {
+                    passAttempt = scanner.nextLine();
+                    isValid = room.checkPassword(passAttempt);
+                    if (!isValid) {
+                        System.out.println("Password is incorrect");
+                    }
+                } while (!isValid);
+
+                System.out.println("Password is valid!");
+                peerCordClient.getData().getRoomUuidToPasswordMap().put(room.getUuid(), passAttempt);
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to hash password: " + e.getMessage());
+            throw new RuntimeException(e);
+        }
+
+        Channel testChannel = room.getChannel().blockOptional().orElseThrow();
 
 //        Channel testChannel = peerCordClient.getRoomByUuid("d003332a-a89c-4d94-a8a1-045113c8b297")
 //                .flatMap(Room::getChannel)

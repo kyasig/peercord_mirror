@@ -22,10 +22,13 @@ public class peercordEncryption {
 	private SecretKey key;
     private final int DATA_LENGTH = 128;
     private Cipher encryptionCipher;
+    private String pass;
+    private String salt;
     
     public void init(String pass, String salt) throws Exception {
+    	this.pass = pass;
     	SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
-    	char[] password = pass.toCharArray();
+    	char[] password = this.pass.toCharArray();
 		PBEKeySpec thing = new PBEKeySpec(password, salt.getBytes(), 65536, DATA_LENGTH);
     	SecretKey tmp = factory.generateSecret(thing);
     	key = new SecretKeySpec(tmp.getEncoded(), "AES");

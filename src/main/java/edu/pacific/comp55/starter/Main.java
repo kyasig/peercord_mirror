@@ -17,7 +17,6 @@ import javafx.scene.layout.BorderPane;
 
 public class Main extends Application {
 	public static PeerCordClient peerCordClient;
-
 	@Override
 	public void start(Stage primaryStage) {
 		try {
@@ -55,9 +54,7 @@ public class Main extends Application {
 
 		// todo: storedData must be stored
         PeerCordStoredData defaultData = PeerCordStoredData
-                .getDefault()
-                .setAccountUuid("da540213-d835-437b-9a6b-2f1de3eed568")
-                .setAuthenticationToken("asdf");
+        		.load();
 		// for now, replace the above AuthenticationToken "asdf" with ZGE1NDAyMTMtZDgzNS00MzdiLTlhNmItMmYxZGUzZWVkNTY4.MTY4MjAzMzQxNg==.NGM4NGE4MDEtMDMyMS00ZDA2LWFkMDktZjE5ZmQ0MmRjZTUy
 		// to test session storage (it should log in automatically)
 
