@@ -318,7 +318,6 @@ public class mainSceneController implements Initializable, ActionListener {
 						System.out.println("Password is incorrect");
 					}
 				} while (!isValid);
-				scanner.close();
 				System.out.println("Password is valid!");
 				Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
 				Main.peerCordClient.getData().save();
