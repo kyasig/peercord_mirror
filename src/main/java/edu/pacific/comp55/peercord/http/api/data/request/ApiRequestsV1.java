@@ -1,11 +1,9 @@
 package edu.pacific.comp55.peercord.http.api.data.request;
 
 import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
-import edu.pacific.comp55.peercord.http.api.data.application.Account;
-import edu.pacific.comp55.peercord.http.api.data.application.Message;
-import edu.pacific.comp55.peercord.http.api.data.application.Room;
-import edu.pacific.comp55.peercord.http.api.data.application.User;
+import edu.pacific.comp55.peercord.http.api.data.application.*;
 import edu.pacific.comp55.peercord.http.api.data.response.ApiSuccessResponse;
+import reactor.core.publisher.Mono;
 
 import java.time.Instant;
 import java.util.Base64;
@@ -13,6 +11,157 @@ import java.util.Base64;
 public class ApiRequestsV1 {
 
 
+    // /api/v1/invite
+    // GET
+    public static class InviteGetRequestContent extends ApiRequest {
+        private String uuid;
+
+        public InviteGetRequestContent(String uuid) {
+            this.uuid = uuid;
+        }
+
+        public String getUuid() {
+            return uuid;
+        }
+
+        public void setUuid(String uuid) {
+            this.uuid = uuid;
+        }
+    }
+
+    public static class InviteGetResponseContent extends ApiSuccessResponse {
+        private final String room;
+        private final String room_name;
+        private final String creator;
+        private final Integer max_join;
+        private final Long expires;
+        private final Long timestamp;
+
+        public InviteGetResponseContent(String room, String room_name, String creator, Integer max_join, Long expires, Long timestamp) {
+            this.room = room;
+            this.room_name = room_name;
+            this.creator = creator;
+            this.max_join = max_join;
+            this.expires = expires;
+            this.timestamp = timestamp;
+        }
+
+        public String getRoom() {
+            return room;
+        }
+
+        public String getRoom_name() {
+            return room_name;
+        }
+
+        public String getCreator() {
+            return creator;
+        }
+
+        public Integer getMax_join() {
+            return max_join;
+        }
+
+        public Long getTimestamp() {
+            return timestamp;
+        }
+
+        public Long getExpires() {
+            return expires;
+        }
+
+        public Invite toInvite(PeerCordClient client, InviteGetRequestContent req) {
+            return new Invite(client, req.uuid, room, room_name, creator, max_join, expires == null ? null : Instant.ofEpochSecond(expires), Instant.ofEpochSecond(timestamp));
+        }
+    }
+
+    // PUT
+    public static class InvitePutRequestContent extends ApiRequest {
+        private String room_uuid;
+        private Long expire;
+        private Integer uses;
+
+        public InvitePutRequestContent(String room_uuid, Long expire, Integer uses) {
+            this.room_uuid = room_uuid;
+            this.expire = expire;
+            this.uses = uses;
+        }
+
+        public String getRoom_uuid() {
+            return room_uuid;
+        }
+
+        public void setRoom_uuid(String room_uuid) {
+            this.room_uuid = room_uuid;
+        }
+
+        public Long getExpire() {
+            return expire;
+        }
+
+        public void setExpire(Long expire) {
+            this.expire = expire;
+        }
+
+        public Integer getUses() {
+            return uses;
+        }
+
+        public void setUses(Integer uses) {
+            this.uses = uses;
+        }
+    }
+
+    public static class InvitePutResponseContent extends ApiSuccessResponse {
+        private final String uuid;
+        private final long timestamp;
+
+        public InvitePutResponseContent(String uuid, long timestamp) {
+            this.uuid = uuid;
+            this.timestamp = timestamp;
+        }
+
+        public String getUuid() {
+            return uuid;
+        }
+
+        public long getTimestamp() {
+            return timestamp;
+        }
+
+        public Mono<Invite> toInvite(PeerCordClient client, InvitePutRequestContent req) {
+            return new Invite(client, uuid, req.room_uuid, null, null, null, null, Instant.ofEpochSecond(timestamp)).update();
+        }
+    }
+
+    // POST
+    public static class InvitePostRequestContent extends ApiRequest {
+        private final String invite_uuid;
+
+        public InvitePostRequestContent(String invite_uuid) {
+            this.invite_uuid = invite_uuid;
+        }
+
+        public String getInvite_uuid() {
+            return invite_uuid;
+        }
+    }
+
+    public static class InvitePostResponseContent extends ApiSuccessResponse {
+        private final String room_uuid;
+
+        public InvitePostResponseContent(String room_uuid) {
+            this.room_uuid = room_uuid;
+        }
+
+        public String getRoom_uuid() {
+            return room_uuid;
+        }
+
+        public Mono<Room> getRoom(PeerCordClient client) {
+            return client.getRoomByUuid(room_uuid);
+        }
+    }
 
 
     // /api/v1/user

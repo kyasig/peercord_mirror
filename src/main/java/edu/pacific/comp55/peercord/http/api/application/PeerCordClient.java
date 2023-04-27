@@ -5,6 +5,7 @@ import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
 import edu.pacific.comp55.peercord.http.api.data.ResponseStatus;
 import edu.pacific.comp55.peercord.http.api.data.PeerCordConfig;
 import edu.pacific.comp55.peercord.http.api.data.application.Account;
+import edu.pacific.comp55.peercord.http.api.data.application.Invite;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiAuthRequestsV1;
@@ -201,6 +202,18 @@ public class PeerCordClient {
                         .setUsername(username)
                         .setPassword(password),
                 ApiSuccessResponse.class)
+                .checkpoint();
+    }
+
+
+    public Mono<Invite> getInviteByUuid(String uuid) {
+        ApiRequestsV1.InviteGetRequestContent req = new ApiRequestsV1.InviteGetRequestContent(uuid);
+        return doAsyncApiRequest(
+                "/api/v1/invite",
+                "GET",
+                req,
+                ApiRequestsV1.InviteGetResponseContent.class)
+                .map(i -> i.toInvite(this, req))
                 .checkpoint();
     }
 
