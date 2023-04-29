@@ -104,7 +104,7 @@ sudo vim /etc/postgresql/13/main/pg_hba.conf
 
 add the line: ``host    peercord_db        peercord     0.0.0.0/0               md5``
 
-NOTE: these security settings are really bad for production since it means everyone can log into your database!
+NOTE: these security settings are really bad for production since it means everyone can (attempt to) log into your database!
 
 
 5. edit `config.json` to connect to your new database
@@ -119,6 +119,8 @@ NOTE: these security settings are really bad for production since it means every
 
 If everything went according to plan, you should be able to launch DevelopmentServer and it should work
 
+### using the development server with the client
+On the login screen, spam click the PeerCord title text and you should get a dialogue that lets you change the API hostname. Change it to whatever your development server is hosted as (either hostname or IP address). Make sure to **not** have a '/' after the hostname
 
 ## Building the client (todo)
 -idk but stuff about downloading javafx and changing the classpath to support it, etc
