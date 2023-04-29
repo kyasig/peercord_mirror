@@ -345,8 +345,8 @@ public class mainSceneController implements Initializable, ActionListener {
 						System.out.println("Highlight the clicked room");
 						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
 						System.out.println("displaying room label");
-						System.out.println(testRoom.getName());
-						roomName.setText(testRoom.getName());
+						System.out.println(newRoom.getName());
+						roomName.setText(newRoom.getName());
 						roomName.setVisible(true);
 						
 					} catch (NullPointerException ignored) {}
