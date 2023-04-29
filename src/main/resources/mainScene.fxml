@@ -31,7 +31,7 @@
                         <ScrollPane onRotationFinished="#roomScrollPane" prefHeight="470.0" prefWidth="127.0" />
                      </children>
                   </VBox>
-                  <Button fx:id="addRoomButton" layoutX="27.0" layoutY="553.0" mnemonicParsing="false" text="Add Room" />
+                  <Button fx:id="addRoomButton" layoutX="27.0" layoutY="553.0" mnemonicParsing="false" onAction="#addingRoom" text="Add Room" />
                   <Separator layoutX="127.0" layoutY="-2.0" orientation="VERTICAL" prefHeight="143.0" prefWidth="3.0" />
                </children>
             </AnchorPane>
