@@ -63,6 +63,64 @@ Third Use Case: user accepts invite to chat with a friend
 ![](media/use_case.png)
 
 # 3. How to build and use the project / play the game
+
+## Building the development server
+
+You can either use the production server which will be up for a limited time at api.peercord.xyz (I just bought that domain as I'm typing this) or you can set up your own development server.
+
+### Building the development server
+
+todo
+
+### Setting up a development environment
+
+Peercord requires the use of a Postgres 13 Database.
+There are multiple ways to set this up depending on your operating system, however peercord is only tested with a database running under Debian 11.
+
+The following steps should be executed on your server running Debian 11.
+
+1. install postgres and enable it
+```
+sudo apt install postgresql-13
+sudo systemctl enable --now postgresql@13-main
+```
+
+2. log into the cluster as the postgres user
+```
+sudo -u postgres psql
+```
+
+3. prepare the database for peercord
+```
+CREATE USER peercord WITH PASSWORD 'put a super secure password in here';
+CREATE DATABASE peercord_db OWNER peercord;
+\q
+```
+
+4. edit `pg_hba.conf` to allow you to connect to the database as peercord
+```
+sudo vim /etc/postgresql/13/main/pg_hba.conf
+```
+
+add the line: ``host    peercord_db        peercord     0.0.0.0/0               md5``
+
+NOTE: these security settings are really bad for production since it means everyone can log into your database!
+
+
+5. edit `config.json` to connect to your new database
+- databaseUrl should be something like: `jdbc:postgresql://<YOUR DATABASE IP/HOSTNAME HERE>/peercord_db`
+- databaseUser should be: `peercord`
+- databasePassword should be: (whatever you set as the password);
+
+6. format the database so the server can use it
+- go to src.main.java.run.Debug
+- uncomment `prepareCleanDebuggingEnvironment();`
+- run Debug
+
+If everything went according to plan, you should be able to launch DevelopmentServer and it should work
+
+
+## Building the client (todo)
 -idk but stuff about downloading javafx and changing the classpath to support it, etc
 
 
