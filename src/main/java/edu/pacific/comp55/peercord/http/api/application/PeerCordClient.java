@@ -217,6 +217,9 @@ public class PeerCordClient {
                 .checkpoint();
     }
 
+    public PeerCordConfig getConf() {
+        return conf;
+    }
 
     /**
      * Attempts to log in to an account
