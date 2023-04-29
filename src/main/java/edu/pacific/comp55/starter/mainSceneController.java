@@ -68,6 +68,9 @@ public class mainSceneController implements Initializable, ActionListener {
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
+	
+	@FXML
+    private AnchorPane anchorRoot;
 	@FXML
 	private Button settingButton;
 	@FXML
@@ -320,7 +323,10 @@ public class mainSceneController implements Initializable, ActionListener {
 //		
 		roomsVBox.setAlignment(Pos.TOP_CENTER);
     }
-
+	
+	 @FXML
+	 private Label roomName;
+	
 	public void updateRoomScrollPane(List<Room> rooms) {
 		Platform.runLater(() -> {
 			roomsVBox.getChildren().clear();
@@ -336,7 +342,13 @@ public class mainSceneController implements Initializable, ActionListener {
 				roomUuidToSidebarButton.put(newRoom.getUuid(), box);
 				box.onMouseClickedProperty().set(e -> {
 					try {
+						System.out.println("Highlight the clicked room");
 						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
+						System.out.println("displaying room label");
+						System.out.println(testRoom.getName());
+						roomName.setText(testRoom.getName());
+						roomName.setVisible(true);
+						
 					} catch (NullPointerException ignored) {}
 
 					box.setStyle("-fx-background-color:#60629d");
