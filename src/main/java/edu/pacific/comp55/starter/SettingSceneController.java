@@ -82,7 +82,7 @@ public class SettingSceneController implements Initializable {
     	if(! loggedout) System.out.println("failed to logout");
     	else {
     		switchToLogin(event);
-    		data.load();
+    		data = data.load();
     	}
     	
     }
