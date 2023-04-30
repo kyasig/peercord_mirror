@@ -233,6 +233,37 @@ public class ApiRequestsV1 {
         }
     }
 
+    // POST
+    public static class UserPostRequestContent extends ApiRequest {
+        private final String username;
+        private final String about;
+        private final String icon;
+
+        public UserPostRequestContent(String username, String about, String icon) {
+            this.username = username;
+            this.about = about;
+            this.icon = icon;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public String getAbout() {
+            return about;
+        }
+
+        public String getIcon() {
+            return icon;
+        }
+    }
+
+    public static class UserPostResponseContent extends ApiSuccessResponse {
+        public Mono<User> toUser(PeerCordClient client) {
+            return client.getSelfAsUserNoCache();
+        }
+    }
+
     // /api/v1/account
     // GET
     // lol there is no request
@@ -270,6 +301,30 @@ public class ApiRequestsV1 {
         }
     }
 
+    // POST
+    public static class AccountPostRequestContent extends ApiRequest {
+        private final String email;
+        private final String password;
+
+        public AccountPostRequestContent(String email, String password) {
+            this.email = email;
+            this.password = password;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+    }
+
+    public static class AccountPostResponseContent extends ApiSuccessResponse {
+        public Mono<Account> toAccount(PeerCordClient client) {
+            return client.getSelfAsAccount();
+        }
+    }
 
     // /api/v1/room
     // GET

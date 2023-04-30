@@ -37,7 +37,12 @@ public interface DatabaseWrapper extends AutoCloseable {
 
     boolean addAccount(Account account) throws ServerException;
 
+    boolean updateEmail(String uuid, String newEmail) throws ServerException;
+    boolean updatePassword(String uuid, byte[] hash, byte[] salt, int iterations, int algo) throws ServerException;
+
     boolean addUser(User user) throws ServerException;
+
+    boolean updateUser(String uuid, String newUsername, String newIcon, String newAbout) throws ServerException;
 
     boolean addRoom(Room room) throws ServerException;
 
