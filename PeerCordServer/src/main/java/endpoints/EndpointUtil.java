@@ -57,6 +57,68 @@ public class EndpointUtil {
         return new String(req.getInputStream().readAllBytes());
     }
 
+
+
+    public static boolean validateUsername(HttpServletResponse resp, String username) throws IOException {
+        // ensure username is existing:
+        if (username.length() == 0) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "Username cannot be blank").toString());
+            return false;
+        } else if (username.length() > 69) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "Usernames cannot be more than 69 characters").toString());
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean validatePassword(HttpServletResponse resp, String password) throws IOException {
+        if (password.length() < 9) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "Password must be at least 9 chars").toString());
+            return false;
+        } else if (password.length() > 512) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "Passwords must be less than 512 chars (chill out bro)").toString());
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean validateEmail(HttpServletResponse resp, String email) throws IOException {
+        // todo: actual email validation
+        if (email.length() < 5 || !email.contains("@") || !email.contains(".")) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "Email invalid").toString());
+            return false;
+        } else if (email.length() > 100) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "Your email is excessively long").toString());
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean validateAbout(HttpServletResponse resp, String about) throws IOException {
+        // ensure username is 9+ chars:
+        if (about.length() > 4096) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getOutputStream().print(
+                    new ErrorResponse(Status.FAILURE, "About field cannot be more than 4069 chars").toString());
+            return false;
+        }
+        return true;
+    }
+
+
+
     /**
      * checks if a request's auth token is valid
      * @return the account's uuid if valid, null otherwise
