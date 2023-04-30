@@ -77,14 +77,8 @@ public class SettingSceneController implements Initializable {
     
     @FXML
     public void logOut(ActionEvent event) throws IOException {
-    	PeerCordStoredData data = Main.peerCordClient.getData();
-		boolean loggedout = data.logout();
-    	if(! loggedout) System.out.println("failed to logout");
-    	else {
-    		switchToLogin(event);
-    		data = data.load();
-    	}
-    	
+    	Main.peerCordClient.logOut();
+    	switchToLogin(event);
     }
 
     @FXML

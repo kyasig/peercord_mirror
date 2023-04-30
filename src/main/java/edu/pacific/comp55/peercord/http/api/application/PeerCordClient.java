@@ -304,5 +304,14 @@ public class PeerCordClient {
                     }
                 });
     }
+    public void logOut(){
+        PeerCordStoredData data = getData();
+        boolean loggedout = PeerCordStoredData.logout();
+        if(! loggedout) System.out.println("failed to logout");
+        else {
+        	PeerCordStoredData.load();
+        	data.getRoomUuidToPasswordMap().clear();
+        }
+    }
 }
 
