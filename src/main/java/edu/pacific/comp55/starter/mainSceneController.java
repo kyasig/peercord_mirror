@@ -450,5 +450,7 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void actionPerformed(java.awt.event.ActionEvent e) {
 		// use blocking here because it's in the timer thread and avoids duplicate jobs
 		getMostRecentMessage().block();
+		
 	}
+	
 }
