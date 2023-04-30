@@ -11,7 +11,7 @@
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.loginSceneController">
    <children>
-      <Label layoutX="300.0" layoutY="76.0" prefHeight="111.0" prefWidth="486.0" text="PeerCord" textFill="#4e4a4abd">
+      <Label layoutX="300.0" layoutY="76.0" prefHeight="111.0" prefWidth="486.0" onMouseClicked="#debug_trigger" text="PeerCord" textFill="#4e4a4abd">
          <font>
             <Font name="Tahoma Bold" size="96.0" />
          </font>

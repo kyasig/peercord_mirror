@@ -27,7 +27,10 @@ import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 
@@ -146,4 +149,33 @@ public class loginSceneController {
         stage.setScene(scene);
 	}
 
+    private int debugTicker = 0;
+    public void debug_trigger(MouseEvent mouseEvent) {
+        if (debugTicker++ > 5) {
+            final Stage dialog = new Stage();
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.initOwner(stage);
+            VBox dialogVbox = new VBox(20);
+            ObservableList<Node> children = dialogVbox.getChildren();
+
+            children.add(new Label("Set Server Address"));
+
+            TextField hostTF = new TextField(peerCordClient.getConf().getApiHostname());
+            hostTF.setPromptText("server address");
+            children.add(hostTF);
+
+            Button submitButton = new Button("Set");
+            submitButton.onMouseClickedProperty().set(ignored -> {
+                peerCordClient.getConf().setApiHostname(hostTF.getText());
+                dialog.close();
+            });
+            children.add(submitButton);
+
+
+            Scene dialogScene = new Scene(dialogVbox, 300, 200);
+            dialog.setScene(dialogScene);
+            dialog.show();
+        }
+
+    }
 }

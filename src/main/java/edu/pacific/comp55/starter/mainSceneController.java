@@ -22,6 +22,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -46,6 +47,7 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextBoundsType;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import reactor.core.publisher.Mono;
@@ -59,14 +61,16 @@ public class mainSceneController implements Initializable, ActionListener {
 	/*Channel testChannel = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb")
             .flatMap(Room::getChannel)
             .block();*/
-	Room testRoom = Main.peerCordClient.getRoomByUuid("a5cced09-8b90-478b-b5e2-060b7af40fbb").block();
-	
-	Channel testChannel = testRoom.getChannel()
-			.block();
+	Room testRoom = null;
+
+	Channel testChannel = null;
 	//Channel testChannel;
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
+	
+	@FXML
+    private AnchorPane anchorRoot;
 	@FXML
 	private Button settingButton;
 	@FXML
@@ -234,13 +238,77 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	@FXML
 	public void sendingMessage(ActionEvent e) throws Exception {
+		if (testRoom == null) return;
 		String message = chatInputTxt.getText();
         //peercordEncryption encrypter = new peercordEncryption();
 		showMess(chatInputTxt.getText());
 		VBoxPane.setSpacing(2);
-        testChannel.sendMessage(encrypter.encrypt(message, Main.peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(messsage -> System.out.println("sent " + messsage.getTimestamp()),
+		testChannel.sendMessage(encrypter.encrypt(message, Main.peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(messsage -> System.out.println("sent " + messsage.getTimestamp()),
                 throwable->throwable.printStackTrace());
         chatInputTxt.setText("");
+	}
+
+	@FXML
+	public void addingRoom(ActionEvent e) throws Exception {
+		final Stage dialog = new Stage();
+		dialog.initModality(Modality.APPLICATION_MODAL);
+		dialog.initOwner(stage);
+		VBox dialogVbox = new VBox(20);
+		ObservableList<Node> children = dialogVbox.getChildren();
+
+		children.add(new Label("Add a room"));
+
+		TextField nameTF = new TextField();
+		nameTF.setPromptText("Name");
+		children.add(nameTF);
+
+		TextField passTF = new TextField();
+		passTF.setPromptText("Encryption Password");
+		children.add(passTF);
+
+		Label errorText = new Label();
+		errorText.setVisible(false);
+		children.add(errorText);
+
+		Button submitButton = new Button("Create");
+		submitButton.onMouseClickedProperty().set(mouseEvent -> {
+			try {
+				Main.peerCordClient.createRoom(nameTF.getText(), passTF.getText())
+						.subscribe(
+								room -> {
+									Platform.runLater(() -> {
+										refreshRooms();
+										dialog.close();
+									});
+								},
+								throwable -> {
+									if (!(throwable instanceof ApiException)) {
+										throwable.printStackTrace();
+									}
+									Platform.runLater(() -> {
+										if (throwable instanceof ApiException err) {
+											errorText.setText(err.getMessage());
+											errorText.setVisible(true);
+										} else {
+											errorText.setText("Unexpected failure: " + throwable.getClass().getSimpleName() + " : " + throwable.getMessage());
+										}
+									});
+
+								}
+						);
+			} catch (Exception ex) {
+				System.out.println("failed to hash password");
+				ex.printStackTrace();
+				errorText.setText("Failure to hash password: " + ex.getClass().getSimpleName() + " : " + ex.getMessage());
+				errorText.setVisible(true);
+			}
+		});
+		children.add(submitButton);
+
+
+		Scene dialogScene = new Scene(dialogVbox, 300, 200);
+		dialog.setScene(dialogScene);
+		dialog.show();
 	}
 
 	@FXML
@@ -255,11 +323,13 @@ public class mainSceneController implements Initializable, ActionListener {
 //		
 		roomsVBox.setAlignment(Pos.TOP_CENTER);
     }
-
+	
+	 @FXML
+	 private Label roomName;
+	
 	public void updateRoomScrollPane(List<Room> rooms) {
 		Platform.runLater(() -> {
-			roomsVBox.getChildren().removeAll();
-
+			roomsVBox.getChildren().clear();
 
 			for (int i = 0; i < rooms.size(); ++i) {
 				Button box = new Button();
@@ -272,7 +342,13 @@ public class mainSceneController implements Initializable, ActionListener {
 				roomUuidToSidebarButton.put(newRoom.getUuid(), box);
 				box.onMouseClickedProperty().set(e -> {
 					try {
+						System.out.println("Highlight the clicked room");
 						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
+						System.out.println("displaying room label");
+						System.out.println(newRoom.getName());
+						roomName.setText(newRoom.getName());
+						roomName.setVisible(true);
+						
 					} catch (NullPointerException ignored) {}
 
 					box.setStyle("-fx-background-color:#60629d");
@@ -318,11 +394,9 @@ public class mainSceneController implements Initializable, ActionListener {
 						System.out.println("Password is incorrect");
 					}
 				} while (!isValid);
-				scanner.close();
 				System.out.println("Password is valid!");
 				Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
 				Main.peerCordClient.getData().save();
-				//encrypter.init(passAttempt);
 			}
 		}catch (Exception exe) {
 			System.out.println("Failed to hash password: " + exe.getMessage());
@@ -338,15 +412,14 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	public void refreshRooms() {
 		System.out.println("Getting rooms");
-		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {
-			// rooms are already cached in the client, no need for caching them here
-			List<Room> rooms = account.getRooms()
-					.collectList().blockOptional().orElseThrow();
-
-			// this needs to be inside the subscribe now, otherwise it gets called before the rooms are fetched
-			System.out.println("Displaying Rooms");
-			updateRoomScrollPane(rooms);
-		});
+		// collect a list of rooms in the background and send it to the sidebar
+		Main.peerCordClient.getSelfAsAccount().flatMap(
+				account -> account.getRooms().collectList()
+		).subscribe(
+				rooms ->
+						Platform.runLater(() ->
+								updateRoomScrollPane(rooms))
+		);
 	}
 
 	@Override
