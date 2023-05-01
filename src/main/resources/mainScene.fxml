@@ -44,7 +44,7 @@
                   <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
                   <TextField fx:id="chatInputTxt" layoutX="14.0" layoutY="535.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="767.0" promptText="Chattt" />
                   <Button fx:id="sendMessButton" layoutX="802.0" layoutY="541.0" mnemonicParsing="false" onAction="#sendingMessage" prefHeight="28.0" prefWidth="54.0" text="Send" />
-                  <Button fx:id="settingButton" layoutX="783.0" layoutY="27.0" mnemonicParsing="false" onAction="#settingPopUp" text="Setting" />
+                  <Button fx:id="settingButton" layoutX="719.0" layoutY="10.0" mnemonicParsing="false" onAction="#settingPopUp" prefHeight="29.0" prefWidth="97.0" text="User Settings" />
                 <AnchorPane fx:id="sideMenu" layoutX="541.0" opacity="0.0" prefHeight="606.0" prefWidth="333.0" style="-fx-background-color: gray;" visible="false">
                      <children>
                         <Label layoutX="137.0" layoutY="44.0" text="Setting" textFill="WHITE">
@@ -62,6 +62,7 @@
                         <Font size="26.0" />
                      </font>
                   </Label>
+                  <Button fx:id="roomSettingsButton" layoutX="719.0" layoutY="42.0" mnemonicParsing="false" onAction="#roomSettingPopUp" text="Room Settings" />
                </children>
             </AnchorPane>
          </center>
