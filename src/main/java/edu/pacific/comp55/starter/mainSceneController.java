@@ -105,83 +105,65 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void settingPopUp(ActionEvent e) throws IOException {
 		root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
 		scene = settingButton.getScene();
-		root.translateXProperty().set(scene.getWidth()/2);
+		root.translateXProperty().set((scene.getWidth()/2));
 		parentContainer.getChildren().add(root);
 		Timeline timeline = new Timeline();
-		KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
+		KeyValue kv = new KeyValue (root.translateXProperty(), (scene.getWidth()/2) - 151, Interpolator.EASE_IN);
 		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
 		timeline.getKeyFrames ().add (kf);
 		timeline.play();
 		return;
 	}
 	
-//	@FXML
-//	public void roomSettingPopUp(ActionEvent e) throws IOException {
-//		root = FXMLLoader.load(getClass().getResource ("/roomSettingsScene.fxml"));
-//		scene = roomSettingsButton.getScene();
-//		root.translateXProperty().set(scene.getWidth()/2);
-//		parentContainer.getChildren().add(root);
-//		Timeline timeline = new Timeline();
-//		KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
-//		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
-//		timeline.getKeyFrames ().add (kf);
-//		timeline.play();
-//		return;
-//	}
-	
 	@FXML
-	public void roomSettingPopUp(ActionEvent e) throws IOException {
-		final Stage mystage = new Stage();
-		mystage.initModality(Modality.APPLICATION_MODAL);
-		mystage.initOwner(stage);
-		
-		VBox roomSettings = new VBox(20);
-		roomSettings.setAlignment(Pos.CENTER);
-		roomSettings.getChildren().addAll(new Label("Room Settings"));
-		
-		Label roomName = new Label();
-		roomName.setText("Room Name: "+testRoom.getName());
-		roomSettings.getChildren().addAll(roomName);
-		
-		Label roomOwner = new Label();
-		roomOwner.setText("Room Owner: "+testRoom.getOwnerId());
-		
-//		roomSettings.getChildren().addAll(roomOwner);
-		
-		TextArea inv = new TextArea();
-		inv.setEditable(false);
-		inv.setVisible(false);
+    public void roomSettingPopUp(ActionEvent e) throws IOException {
+        final Stage mystage = new Stage();
+        mystage.initModality(Modality.APPLICATION_MODAL);
+        mystage.initOwner(stage);
 
-		
-		Button getInvite = new Button("Generate Invite Code");
-		roomSettings.getChildren().addAll(getInvite);
-		roomSettings.getChildren().addAll(inv);
-		getInvite.onMouseClickedProperty().set(mouseEvent -> {
-			try {
-				testRoom.createInvite().subscribe( invite -> {
-					String str = invite.getUuid();
-					System.out.println(str);
-					Platform.runLater(() -> {
-						inv.setText(str);
-						inv.setVisible(true);
-					});
-				});
-				
-			} catch(Exception ex) {
-				System.out.println("no invite code for you");
-				ex.printStackTrace();
-			}
-		});
-		
-		
-		Scene myscene = new Scene(roomSettings, 300, 200);
-		mystage.setScene(myscene);
-		mystage.show();
-	}
-	
+        VBox roomSettings = new VBox(20);
+        roomSettings.setAlignment(Pos.CENTER);
+        roomSettings.getChildren().addAll(new Label("Room Settings"));
 
-	
-	
+        Label roomName = new Label();
+        roomName.setText("Room Name: "+testRoom.getName());
+        roomSettings.getChildren().addAll(roomName);
+
+        Label roomOwner = new Label();
+        roomOwner.setText("Room Owner: "+testRoom.getOwnerId());
+
+//        roomSettings.getChildren().addAll(roomOwner);
+
+        TextArea inv = new TextArea();
+        inv.setEditable(false);
+        inv.setVisible(false);
+
+
+        Button getInvite = new Button("Generate Invite Code");
+        roomSettings.getChildren().addAll(getInvite);
+        roomSettings.getChildren().addAll(inv);
+        getInvite.onMouseClickedProperty().set(mouseEvent -> {
+            try {
+                testRoom.createInvite().subscribe( invite -> {
+                    String str = invite.getUuid();
+                    System.out.println(str);
+                    Platform.runLater(() -> {
+                        inv.setText(str);
+                        inv.setVisible(true);
+                    });
+                });
+
+            } catch(Exception ex) {
+                System.out.println("no invite code for you");
+                ex.printStackTrace();
+            }
+        });
+
+
+        Scene myscene = new Scene(roomSettings, 300, 200);
+        mystage.setScene(myscene);
+        mystage.show();
+    }
 
 	public String decrypt(Message message, peercordEncryption encrypter) {
 		String messageContent;
@@ -395,11 +377,13 @@ public class mainSceneController implements Initializable, ActionListener {
 				
 				invite.useInvite().subscribe(
 	                    room -> {
-	                    	errorMessage.setText("Room "+room.getName()+" successfully joined");
-	                    	errorMessage.setStyle("-fx-text-fill: #40b840");
-	        				errorMessage.setVisible(true);
-	                        System.out.println("Joined " + room.getName() + " - " + room.getDescription());
-	                        refreshRooms();
+							Platform.runLater(() -> {
+								errorMessage.setText("Room "+room.getName()+" successfully joined");
+								errorMessage.setStyle("-fx-text-fill: #40b840");
+								errorMessage.setVisible(true);
+								System.out.println("Joined " + room.getName() + " - " + room.getDescription());
+								refreshRooms();
+							});
 	                    },
 	                    throwable -> {
 	                        if (throwable instanceof ApiException ex) {
@@ -460,7 +444,7 @@ public class mainSceneController implements Initializable, ActionListener {
 				roomUuidToSidebarButton.put(newRoom.getUuid(), box);
 				box.onMouseClickedProperty().set(e -> {
 					try {
-						System.out.println("Highlight the clicked room");
+						System.out.println("Unhighlight the past room");
 						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
 						System.out.println("displaying room label");
 						System.out.println(newRoom.getName());
@@ -478,6 +462,7 @@ public class mainSceneController implements Initializable, ActionListener {
 								testRoom = room;
 								testChannel = room.getChannel().block();
 								refresh();
+								roomSettingsButton.setVisible(true);
 							},
 							throwable -> {
 								if (throwable instanceof ApiException ex) {
@@ -496,7 +481,6 @@ public class mainSceneController implements Initializable, ActionListener {
 	}
 
 	public void refresh() {
-		roomSettingsButton.setVisible(true);
 		chatTextArea.clear();
 
 		final Stage mystage = new Stage();
@@ -561,11 +545,10 @@ public class mainSceneController implements Initializable, ActionListener {
 		);
 	}
 
-	
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
-		roomSettingsButton.setVisible(false);
 		roomUuidToSidebarButton = new HashMap<>();
+		roomSettingsButton.setVisible(false);
 
 		System.out.println("Getting rooms");
 		Main.peerCordClient.getSelfAsAccount().subscribe(account -> {

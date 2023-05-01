@@ -15,37 +15,37 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="parentContainer" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.mainSceneController">
+<StackPane fx:id="parentContainer" prefHeight="725.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.mainSceneController">
    <children>
-      <BorderPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0">
+      <BorderPane fx:id="root" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0">
         <left>
-          <AnchorPane fx:id="searchAndContacts" minHeight="0.0" minWidth="0.0" prefHeight="400.0" prefWidth="127.0" style="-fx-background-color: #eff2f6;">
+          <AnchorPane fx:id="searchAndContacts" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="400.0" prefWidth="127.0" style="-fx-background-color: #eff2f6;">
                <children>
                   <ImageView fx:id="peerCordlogo" fitHeight="72.0" fitWidth="128.0" layoutX="26.0" layoutY="-2.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@peercordlogo.png" />
                      </image>
                   </ImageView>
-                  <VBox fx:id="roomsVBox" layoutY="71.0" prefHeight="447.0" prefWidth="127.0" style="-fx-background-color: #829abd;">
+                  <VBox fx:id="roomsVBox" layoutY="71.0" maxHeight="1.7976931348623157E308" prefHeight="447.0" prefWidth="127.0" style="-fx-background-color: #829abd;" AnchorPane.bottomAnchor="83.66666666666669" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="70.99999999999994">
                      <children>
-                        <ScrollPane onRotationFinished="#roomScrollPane" prefHeight="447.0" prefWidth="127.0" />
+                        <ScrollPane maxHeight="1.7976931348623157E308" onRotationFinished="#roomScrollPane" prefHeight="447.0" prefWidth="127.0" VBox.vgrow="ALWAYS" />
                      </children>
                   </VBox>
-                  <Button fx:id="addRoomButton" layoutX="26.0" layoutY="527.0" mnemonicParsing="false" onAction="#addingRoom" text="Add Room" />
+                  <Button fx:id="addRoomButton" layoutX="26.0" layoutY="527.0" mnemonicParsing="false" onAction="#addingRoom" text="Add Room" AnchorPane.bottomAnchor="16.666666666666668" AnchorPane.leftAnchor="26.0" />
                   <Separator layoutX="127.0" layoutY="-2.0" orientation="VERTICAL" prefHeight="143.0" prefWidth="3.0" />
-                  <Button fx:id="joinRoomButton" layoutX="26.0" layoutY="560.0" mnemonicParsing="false" onAction="#joinRoom" text="Join Room" />
+                  <Button fx:id="joinRoomButton" layoutX="26.0" layoutY="560.0" mnemonicParsing="false" onAction="#joinRoom" text="Join Room" AnchorPane.bottomAnchor="16.666666666666668" AnchorPane.leftAnchor="26.0" />
                </children>
             </AnchorPane>
         </left>
          <center>
-          <AnchorPane fx:id="chat" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" style="-fx-background-color: #ffffff#e6effa;" BorderPane.alignment="CENTER">
+          <AnchorPane fx:id="chat" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" style="-fx-background-color: #ffffff#e6effa;" BorderPane.alignment="CENTER">
                <children>
                   <ScrollBar layoutX="848.0" layoutY="70.0" orientation="VERTICAL" prefHeight="446.0" prefWidth="15.0" />
                   <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
-                  <TextField fx:id="chatInputTxt" layoutX="14.0" layoutY="535.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="767.0" promptText="Chattt" />
-                  <Button fx:id="sendMessButton" layoutX="802.0" layoutY="541.0" mnemonicParsing="false" onAction="#sendingMessage" prefHeight="28.0" prefWidth="54.0" text="Send" />
-                  <Button fx:id="settingButton" layoutX="719.0" layoutY="10.0" mnemonicParsing="false" onAction="#settingPopUp" prefHeight="29.0" prefWidth="97.0" text="User Settings" />
-                <AnchorPane fx:id="sideMenu" layoutX="541.0" opacity="0.0" prefHeight="606.0" prefWidth="333.0" style="-fx-background-color: gray;" visible="false">
+                  <TextField fx:id="chatInputTxt" layoutX="14.0" layoutY="535.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="948.0" promptText="Chattt" AnchorPane.bottomAnchor="12.333333333333371" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
+                  <Button fx:id="sendMessButton" layoutX="971.0" layoutY="679.0" mnemonicParsing="false" onAction="#sendingMessage" prefHeight="28.0" prefWidth="54.0" text="Send" AnchorPane.bottomAnchor="12.333333333333371" AnchorPane.rightAnchor="23.0" />
+                  <Button fx:id="settingButton" layoutX="783.0" layoutY="27.0" mnemonicParsing="false" onAction="#settingPopUp" text="Setting" AnchorPane.rightAnchor="35.66666666666663" AnchorPane.topAnchor="27.0" />
+                <AnchorPane fx:id="sideMenu" layoutX="541.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" opacity="0.0" prefHeight="606.0" prefWidth="333.0" style="-fx-background-color: gray;" visible="false" AnchorPane.rightAnchor="0.0">
                      <children>
                         <Label layoutX="137.0" layoutY="44.0" text="Setting" textFill="WHITE">
                            <font>
@@ -55,14 +55,14 @@
                         <AnchorPane fx:id="anchorRoot" prefHeight="200.0" prefWidth="200.0" />
                      </children>
                 </AnchorPane>
-                  <VBox fx:id="VBoxPane" layoutX="689.0" layoutY="69.0" prefHeight="445.0" prefWidth="157.0" />
-                  <TextArea fx:id="chatTextArea" layoutX="1.0" layoutY="70.0" prefHeight="444.0" prefWidth="687.0" />
+                  <VBox fx:id="VBoxPane" layoutX="689.0" layoutY="69.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="445.0" prefWidth="157.0" />
+                  <TextArea fx:id="chatTextArea" layoutX="1.0" layoutY="72.0" prefHeight="569.0" prefWidth="948.0" AnchorPane.bottomAnchor="78.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="72.0" />
                   <Label fx:id="roomName" layoutX="14.0" layoutY="24.0" text="Label" visible="false">
                      <font>
                         <Font size="26.0" />
                      </font>
                   </Label>
-                  <Button fx:id="roomSettingsButton" layoutX="719.0" layoutY="42.0" mnemonicParsing="false" onAction="#roomSettingPopUp" text="Room Settings" />
+                  <Button fx:id="roomSettingsButton" layoutX="859.0" layoutY="27.0" mnemonicParsing="false" onAction="#roomSettingPopUp" text="Invite to Room" />
                </children>
             </AnchorPane>
          </center>
