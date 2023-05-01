@@ -166,11 +166,6 @@ public class mainSceneController implements Initializable, ActionListener {
 						inv.setVisible(true);
 					});
 				});
-//				Invite invite = Main.peerCordClient.getInviteByUuid(testRoom.getUuid()).block();
-//				String in = invite.getUuid();
-//				System.out.println(in);
-//				invitecode.setText(in);
-//				roomSettings.getChildren().addAll(invitecode);
 				
 			} catch(Exception ex) {
 				System.out.println("no invite code for you");
