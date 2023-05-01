@@ -130,7 +130,6 @@ public class ScuffedInviteTestClient {
 
         // room password is not needed for invites
 
-
         System.out.println("creating invite");
 
         // CREAte the invite
