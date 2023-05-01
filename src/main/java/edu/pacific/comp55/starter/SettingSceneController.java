@@ -6,6 +6,7 @@ import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 
 import edu.pacific.comp55.peercord.http.api.data.PeerCordStoredData;
+import edu.pacific.comp55.peercord.http.api.data.application.User;
 import edu.pacific.comp55.peercord.http.api.data.edit.AccountEditSpec;
 import edu.pacific.comp55.peercord.http.api.data.edit.UserEditSpec;
 import edu.pacific.comp55.peercord.http.api.exception.ApiException;
@@ -19,6 +20,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -30,6 +32,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -58,6 +61,9 @@ public class SettingSceneController implements Initializable {
     
     @FXML
     private Button logoutButton;
+    
+    @FXML
+    private Label userName;
 
     AccountEditSpec editSpec = new AccountEditSpec();
 	UserEditSpec userEditSpec = new UserEditSpec();
@@ -65,6 +71,16 @@ public class SettingSceneController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         // TODO
+    	Main.peerCordClient.getSelfAsUser().map(User::getUsername).subscribe(
+    			s->{
+    				Platform.runLater(()->{
+    					userName.setAlignment(Pos.CENTER);
+    					userName.setText(s);
+    					 
+    				});
+    			}
+    			
+    			);
     }
     
     @FXML
