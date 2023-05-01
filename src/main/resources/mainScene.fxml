@@ -42,7 +42,7 @@
                <children>
                   <ScrollBar layoutX="848.0" layoutY="70.0" orientation="VERTICAL" prefHeight="446.0" prefWidth="15.0" />
                   <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
-                  <TextField fx:id="chatInputTxt" layoutX="14.0" layoutY="535.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="948.0" promptText="Chattt" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
+                  <TextField fx:id="chatInputTxt" layoutX="14.0" layoutY="535.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="948.0" promptText="Chattt" AnchorPane.bottomAnchor="12.333333333333371" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
                   <Button fx:id="sendMessButton" layoutX="971.0" layoutY="679.0" mnemonicParsing="false" onAction="#sendingMessage" prefHeight="28.0" prefWidth="54.0" text="Send" AnchorPane.bottomAnchor="12.333333333333371" AnchorPane.rightAnchor="23.0" />
                   <Button fx:id="settingButton" layoutX="783.0" layoutY="27.0" mnemonicParsing="false" onAction="#settingPopUp" text="Setting" AnchorPane.rightAnchor="35.66666666666663" AnchorPane.topAnchor="27.0" />
                 <AnchorPane fx:id="sideMenu" layoutX="541.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" opacity="0.0" prefHeight="606.0" prefWidth="333.0" style="-fx-background-color: gray;" visible="false" AnchorPane.rightAnchor="0.0">

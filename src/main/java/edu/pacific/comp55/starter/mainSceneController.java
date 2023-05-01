@@ -103,10 +103,10 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void settingPopUp(ActionEvent e) throws IOException {
 		root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
 		scene = settingButton.getScene();
-		root.translateXProperty().set(scene.getWidth()/2);
+		root.translateXProperty().set((scene.getWidth()/2));
 		parentContainer.getChildren().add(root);
 		Timeline timeline = new Timeline();
-		KeyValue kv = new KeyValue (root.translateXProperty(), 350, Interpolator.EASE_IN);
+		KeyValue kv = new KeyValue (root.translateXProperty(), (scene.getWidth()/2) - 151, Interpolator.EASE_IN);
 		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
 		timeline.getKeyFrames ().add (kf);
 		timeline.play();
