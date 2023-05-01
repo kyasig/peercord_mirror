@@ -112,21 +112,6 @@ public class mainSceneController implements Initializable, ActionListener {
 		return;
 	}
 
-	private Room createRoom() {
-      try {
-      Scanner scanner = new Scanner(System.in);
-      Room room = Main.peerCordClient.createRoom("Testing 123", "password")
-                .doOnSuccess(room1 -> System.out.println("created room with uuid " + room1.getUuid()))
-                .doOnError(t -> System.out.println("Problem creating room: " + t.getMessage()))
-                .block();
-      return room;
-    } catch (Exception e) {
-        System.out.println("Unexpected failure: " + e.getMessage());
-        throw new RuntimeException(e);
-      }
-
-	}
-
 	public String decrypt(Message message, peercordEncryption encrypter) {
 		String messageContent;
         if (message.getEncryption() == EncryptionType.AES.ordinal()) {
