@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="parentContainer" prefHeight="628.0" prefWidth="1068.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.mainSceneController">
+<StackPane fx:id="parentContainer" prefHeight="725.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.mainSceneController">
    <children>
       <BorderPane fx:id="root" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0">
         <left>
@@ -62,6 +62,7 @@
                         <Font size="26.0" />
                      </font>
                   </Label>
+                  <Button fx:id="roomSettingsButton" layoutX="859.0" layoutY="27.0" mnemonicParsing="false" onAction="#roomSettingPopUp" text="Invite to Room" />
                </children>
             </AnchorPane>
          </center>
