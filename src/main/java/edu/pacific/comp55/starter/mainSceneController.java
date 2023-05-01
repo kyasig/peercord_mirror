@@ -566,6 +566,7 @@ public class mainSceneController implements Initializable, ActionListener {
 		);
 	}
 
+	
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
 		roomSettingsButton.setVisible(false);
