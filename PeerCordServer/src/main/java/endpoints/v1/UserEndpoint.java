@@ -133,9 +133,110 @@ public class UserEndpoint implements Endpoint {
         }
     }
 
+
+    static class UserPostRequestContent {
+        String username;
+        String icon;
+        String about; //(status)
+    }
+    static class UserPostResponseContent extends SuccessResponse {
+    }
     @Override
     public void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // todo
+        /*
+        ### Modify user
+        - Method `POST`
+        - Authentication: required
+        - Params:
+            - `uuid`: UUID of the user to modify
+            - `username`: username of the user
+            - `icon`: profile picture url
+            - `about`: optional about description of the user
+            - if a parameter is not specified it will not change
+        - Response: `status`
+         */
+
+        // get/unpack request data
+        Gson gson = new Gson();
+        String requestData = getFullRequestData(req);
+        UserPostRequestContent requestContent;
+        try {
+            requestContent = gson.fromJson(requestData, UserPostRequestContent.class);
+        } catch (JsonSyntaxException e) {
+            System.out.println("invalid json");
+            respondMalformedRequest(resp);
+            return;
+        }
+
+        // check for required fields
+        // needs one or more of username/icon/about
+        if (requestContent == null || (requestContent.username == null && requestContent.about == null && requestContent.icon == null)) {
+            System.out.println("invalid body");
+            System.out.println(requestData);
+            // these arguments are required
+            respondMalformedRequest(resp);
+            return;
+        }
+
+        // validate parameters
+        if (requestContent.username != null) {
+            if (!validateUsername(resp, requestContent.username)) return;
+        }
+
+        if (requestContent.about != null) {
+            if (!validateAbout(resp, requestContent.about)) return;
+        }
+
+        if (requestContent.icon != null) {
+            // ensure icon url is valid:
+            if (requestContent.icon.length() > 256) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                resp.getOutputStream().print(
+                        new ErrorResponse(Status.FAILURE, "Icon url cannot be more than 256 chars").toString());
+                return;
+            }
+        }
+
+        // connect to database, perform checks, and update user
+        DatabaseWrapper db;
+        try {
+            db = DatabaseWrapperFactory.getDatabaseWrapper();
+
+            String userUuid = checkAuthToken(req, db);
+            if (userUuid == null) {
+                respondInvalidToken(resp);
+                return;
+            }
+
+            if (requestContent.username != null) {
+                User user = db.getUserByUsername(requestContent.username);
+                if (user != null) {
+                    resp.setStatus(HttpServletResponse.SC_CONFLICT);
+                    resp.getOutputStream().print(
+                            new ErrorResponse(Status.FAILURE, "A user with that username already exists").toString());
+                    return;
+                }
+            }
+
+            // actually update the user
+            if (!db.updateUser(userUuid, requestContent.username, requestContent.icon, requestContent.about)) {
+                throw new ServerException("Failed to update user (statement returned false)");
+            }
+
+            UserPostResponseContent responseContent = new UserPostResponseContent();
+
+            // respond
+            resp.setStatus(HttpServletResponse.SC_ACCEPTED);
+            resp.getOutputStream().print(gson.toJson(responseContent));
+
+        } catch (ServerException e) {
+            // log error
+            System.out.println("Database init failure while processing request");
+            e.printStackTrace();
+
+            // be vague to the user
+            respondInternalError(resp);
+        }
     }
 
     @Override

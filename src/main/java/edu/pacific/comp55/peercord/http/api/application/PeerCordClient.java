@@ -8,6 +8,8 @@ import edu.pacific.comp55.peercord.http.api.data.application.Account;
 import edu.pacific.comp55.peercord.http.api.data.application.Invite;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
+import edu.pacific.comp55.peercord.http.api.data.edit.AccountEditSpec;
+import edu.pacific.comp55.peercord.http.api.data.edit.UserEditSpec;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiAuthRequestsV1;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiRequest;
 import edu.pacific.comp55.peercord.http.api.data.request.ApiRequestsV1;
@@ -167,6 +169,30 @@ public class PeerCordClient {
                 .checkpoint();
     }
 
+    public Mono<Account> editAccount(AccountEditSpec spec) {
+        ApiRequestsV1.AccountPostRequestContent req = new ApiRequestsV1.AccountPostRequestContent(spec.getEmail(), spec.getPassword());
+        return doAsyncApiRequest(
+                        "/api/v1/account",
+                        "POST",
+                        req,
+                        ApiRequestsV1.AccountPostResponseContent.class)
+                .flatMap(i -> i.toAccount(this))
+                .checkpoint();
+    }
+
+
+
+    public Mono<User> editUser(UserEditSpec spec) {
+        ApiRequestsV1.UserPostRequestContent req = new ApiRequestsV1.UserPostRequestContent(spec.getUsername(), spec.getAbout(), spec.getIcon());
+        return doAsyncApiRequest(
+                        "/api/v1/user",
+                        "POST",
+                        req,
+                        ApiRequestsV1.UserPostResponseContent.class)
+                .flatMap(i -> i.toUser(this))
+                .checkpoint();
+    }
+
 
     public Mono<User> getSelfAsUserNoCache() {
         return getUserByUuidNoCache(getSelfUserUuid());
@@ -303,6 +329,15 @@ public class PeerCordClient {
                         }
                     }
                 });
+    }
+    public void logOut(){
+        PeerCordStoredData data = getData();
+        boolean loggedout = PeerCordStoredData.logout();
+        if(! loggedout) System.out.println("failed to logout");
+        else {
+        	PeerCordStoredData.load();
+        	data.getRoomUuidToPasswordMap().clear();
+        }
     }
 }
 

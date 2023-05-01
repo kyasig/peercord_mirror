@@ -84,45 +84,10 @@ public class RegisterEndpoint implements Endpoint {
             return;
         }
 
-        // ensure username is 9+ chars:
-        if (requestContent.username.length() == 0) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            resp.getOutputStream().print(
-                    new ErrorResponse(Status.FAILURE, "Username cannot be blank").toString());
-            return;
-        } else if (requestContent.username.length() > 69) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            resp.getOutputStream().print(
-                    new ErrorResponse(Status.FAILURE, "Usernames cannot be more than 69 characters").toString());
-            return;
-        }
-
-        // todo: actual email validation
-        if (requestContent.email.length() < 5 || !requestContent.email.contains("@") || !requestContent.email.contains(".")) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            resp.getOutputStream().print(
-                    new ErrorResponse(Status.FAILURE, "Email invalid").toString());
-            return;
-        } else if (requestContent.email.length() > 100) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            resp.getOutputStream().print(
-                    new ErrorResponse(Status.FAILURE, "Your email is excessively long").toString());
-            return;
-        }
-
-        // ensure password is 9+ chars:
-        if (requestContent.password.length() < 9) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            resp.getOutputStream().print(
-                    new ErrorResponse(Status.FAILURE, "Password must be at least 9 chars").toString());
-            return;
-        } else if (requestContent.password.length() > 512) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            resp.getOutputStream().print(
-                    new ErrorResponse(Status.FAILURE, "Passwords must be less than 512 chars (chill out bro)").toString());
-            return;
-        }
-
+        // validate
+        if (!validateUsername(resp, requestContent.username)) return;
+        if (!validateEmail(resp, requestContent.email)) return;
+        if (!validatePassword(resp, requestContent.password)) return;
 
         // connect to database and get information
         DatabaseWrapper db;

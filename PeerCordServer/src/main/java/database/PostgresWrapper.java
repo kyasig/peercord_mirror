@@ -317,6 +317,44 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
     }
 
     @Override
+    public boolean updateEmail(String uuid, String newEmail) throws ServerException {
+        try {
+
+            PreparedStatement stmt = dbCon.prepareStatement("UPDATE accounts SET email = ? WHERE uuid = ?::uuid;");
+            stmt.setString(1, newEmail);
+            stmt.setString(2, uuid);
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean updatePassword(String uuid, byte[] hash, byte[] salt, int iterations, int algo) throws ServerException {
+
+        try {
+
+            PreparedStatement stmt = dbCon.prepareStatement("UPDATE accounts SET hash = ? WHERE uuid = ?::uuid;" +
+                    "UPDATE accounts SET salt = ? WHERE uuid = ?::uuid;" +
+                    "UPDATE accounts SET iterations = ? WHERE uuid = ?::uuid;" +
+                    "UPDATE accounts SET algo = ? WHERE uuid = ?::uuid;");
+            stmt.setBytes(1, hash);
+            stmt.setString(2, uuid);
+            stmt.setBytes(3, salt);
+            stmt.setString(4, uuid);
+            stmt.setInt(5, iterations);
+            stmt.setString(6, uuid);
+            stmt.setInt(7, algo);
+            stmt.setString(8, uuid);
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
     public boolean addUser(User user) throws ServerException {
         try {
             PreparedStatement stmt = dbCon.prepareStatement("INSERT INTO users (uuid, username, icon, about, timestamp)" +
@@ -326,6 +364,45 @@ public class PostgresWrapper implements DatabaseWrapper, AutoCloseable {
             stmt.setString(3, user.icon());
             stmt.setString(4, user.about());
             stmt.setTimestamp(5, Timestamp.from(user.timestamp()));
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new ServerException(e);
+        }
+    }
+
+    @Override
+    public boolean updateUser(String uuid, String newUsername, String newIcon, String newAbout) throws ServerException {
+        boolean setUname = newUsername != null;
+        boolean setAbout = newAbout != null;
+        boolean setIcon = newIcon != null;
+        try {
+            String statement = "";
+            if (setUname) {
+                statement += "UPDATE users SET username = ? WHERE uuid = ?::uuid;";
+            }
+            if (setAbout) {
+                statement += "UPDATE users SET about = ? WHERE uuid = ?::uuid;";
+            }
+            if (setIcon) {
+                statement += "UPDATE users SET icon = ? WHERE uuid = ?::uuid;";
+            }
+
+            PreparedStatement stmt = dbCon.prepareStatement(statement);
+            int index = 0;
+
+            if (setUname) {
+                stmt.setString(++index, newUsername);
+                stmt.setString(++index, uuid);
+            }
+            if (setAbout) {
+                stmt.setString(++index, newAbout);
+                stmt.setString(++index, uuid);
+            }
+            if (setIcon) {
+                stmt.setString(++index, newIcon);
+                stmt.setString(++index, uuid);
+            }
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
