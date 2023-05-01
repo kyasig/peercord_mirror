@@ -13,6 +13,7 @@ import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
 import edu.pacific.comp55.peercord.http.api.data.application.Account;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
+import edu.pacific.comp55.peercord.http.api.data.application.Invite;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
 import edu.pacific.comp55.peercord.http.api.data.application.Room;
 import edu.pacific.comp55.peercord.http.api.data.application.User;
@@ -295,7 +296,69 @@ public class mainSceneController implements Initializable, ActionListener {
 		dialog.setScene(dialogScene);
 		dialog.show();
 	}
+	
+	
+	@FXML
+	public void joinRoom(ActionEvent e) throws Exception {
+		final Stage mystage = new Stage();
+		mystage.initModality(Modality.APPLICATION_MODAL);
+		mystage.initOwner(stage);
+		VBox joinPop = new VBox(20);
+		joinPop.setAlignment(Pos.CENTER);
+		joinPop.getChildren().addAll(new Label("Join Room With Invite"));
+		TextField inviteTextField = new TextField();
+		inviteTextField.setPromptText("Enter Invite Code");
+		joinPop.getChildren().addAll(inviteTextField);
+		Label errorMessage = new Label();
+		errorMessage.setVisible(false);
+		joinPop.getChildren().addAll(errorMessage);
+		Button joinButton = new Button("Join");
+		joinButton.setLayoutX(130.0);
+		joinPop.getChildren().addAll(joinButton);
+		Scene myscene = new Scene(joinPop, 300, 200);
+		mystage.setScene(myscene);
+		mystage.show();
+		
+		joinButton.onMouseClickedProperty().set(mouseEvent -> {
+			try {
+				Invite invite = Main.peerCordClient.getInviteByUuid(inviteTextField.getText()).block();
+				
+				invite.useInvite().subscribe(
+	                    room -> {
+	                    	errorMessage.setText("Room "+room.getName()+" successfully joined");
+	                    	errorMessage.setStyle("-fx-text-fill: #40b840");
+	        				errorMessage.setVisible(true);
+	                        System.out.println("Joined " + room.getName() + " - " + room.getDescription());
+	                        refreshRooms();
+	                    },
+	                    throwable -> {
+	                        if (throwable instanceof ApiException ex) {
+	                            System.out.println("Failed to join - " + ex.getMessage());
+	                        } else {
+	                            throwable.printStackTrace();
+	                        }
+	                    }
+	            );
+				
+//				Main.peerCordClient.getInviteByUuid(inviteTextField.getText())
+//			    .subscribe(invite -> {
+//			        invite.useInvite();
+//			        refreshRooms();
+//			    });
 
+			} catch(Exception ex) {
+				System.out.println("did not join room");
+				errorMessage.setText("Room was not joined");
+            	errorMessage.setStyle("-fx-text-fill: #FF5733");
+		
+				errorMessage.setVisible(true);
+			}
+			
+			
+		});
+	}
+	
+	
 	@FXML
     public void roomScrollPane () {
 //		try {
@@ -365,9 +428,29 @@ public class mainSceneController implements Initializable, ActionListener {
 	public void refresh() {
 		chatTextArea.clear();
 
+		final Stage mystage = new Stage();
+		mystage.initModality(Modality.APPLICATION_MODAL);
+		mystage.initOwner(stage);
+		VBox passPop = new VBox(20);
+		passPop.setAlignment(Pos.CENTER);
+		passPop.getChildren().addAll(new Label("Enter Room Password"));
+		TextField passTextField = new TextField();
+		passTextField.setPromptText("Enter Room Password");
+		passPop.getChildren().addAll(passTextField);
+		Label errorText = new Label();
+		passPop.getChildren().addAll(errorText);
+		errorText.setVisible(false);
+		Button Enter = new Button("enter");
+		Enter.setLayoutX(130.0);
+		passPop.getChildren().addAll(Enter);
+		Scene myscene = new Scene(passPop, 300, 200);
+		mystage.setScene(myscene);
+//		mystage.show();
+
 		Scanner scanner = new Scanner(System.in);
 		try {
 			if (testRoom.getStoredPassword().isEmpty() || !testRoom.checkPassword(testRoom.getStoredPassword().get())) {
+				
 				System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
 
 				boolean isValid;
