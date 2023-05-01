@@ -392,7 +392,7 @@ public class mainSceneController implements Initializable, ActionListener {
 				roomUuidToSidebarButton.put(newRoom.getUuid(), box);
 				box.onMouseClickedProperty().set(e -> {
 					try {
-						System.out.println("Highlight the clicked room");
+						System.out.println("Unhighlight the past room");
 						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
 						System.out.println("displaying room label");
 						System.out.println(newRoom.getName());
