@@ -115,6 +115,7 @@ public class mainSceneController implements Initializable, ActionListener {
 		return;
 	}
 	
+	
 	@FXML
     public void roomSettingPopUp(ActionEvent e) throws IOException {
         final Stage mystage = new Stage();
