@@ -325,11 +325,13 @@ public class mainSceneController implements Initializable, ActionListener {
 				
 				invite.useInvite().subscribe(
 	                    room -> {
-	                    	errorMessage.setText("Room "+room.getName()+" successfully joined");
-	                    	errorMessage.setStyle("-fx-text-fill: #40b840");
-	        				errorMessage.setVisible(true);
-	                        System.out.println("Joined " + room.getName() + " - " + room.getDescription());
-	                        refreshRooms();
+							Platform.runLater(() -> {
+								errorMessage.setText("Room "+room.getName()+" successfully joined");
+								errorMessage.setStyle("-fx-text-fill: #40b840");
+								errorMessage.setVisible(true);
+								System.out.println("Joined " + room.getName() + " - " + room.getDescription());
+								refreshRooms();
+							});
 	                    },
 	                    throwable -> {
 	                        if (throwable instanceof ApiException ex) {
