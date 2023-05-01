@@ -117,8 +117,6 @@ public class signUpController {
     	System.out.println();
     	String password;
         boolean goodPassword = false;
-//            System.out.print("\nEnter a password: ");
-//            password = scanner.nextLine();
         		
         		password = passwordTF.getText();
 
@@ -126,7 +124,7 @@ public class signUpController {
                 System.out.println("You should pick a password longer than 9 characters.");
             	invalidPassword.setText("You should pick a password longer than 9 characters.");
             	invalidPassword.setVisible(true);
-                //continue;
+   
             }
 
             System.out.println("\nSearching data breaches...");
@@ -153,7 +151,6 @@ public class signUpController {
                     .blockOptional()
                     .orElse(true);
 
-        //String finalPassword = password;
     }
     
     @FXML 
