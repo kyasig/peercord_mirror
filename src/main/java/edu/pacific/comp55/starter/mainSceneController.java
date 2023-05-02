@@ -70,7 +70,7 @@ public class mainSceneController implements Initializable, ActionListener {
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
-	
+
 	@FXML
     private AnchorPane anchorRoot;
 	@FXML
@@ -115,8 +115,8 @@ public class mainSceneController implements Initializable, ActionListener {
 		timeline.play();
 		return;
 	}
-	
-	
+
+
 	@FXML
     public void roomSettingPopUp(ActionEvent e) throws IOException {
         final Stage mystage = new Stage();
@@ -350,8 +350,8 @@ public class mainSceneController implements Initializable, ActionListener {
 		dialog.setScene(dialogScene);
 		dialog.show();
 	}
-	
-	
+
+
 	@FXML
 	public void joinRoom(ActionEvent e) throws Exception {
 		final Stage mystage = new Stage();
@@ -372,13 +372,13 @@ public class mainSceneController implements Initializable, ActionListener {
 		Scene myscene = new Scene(joinPop, 300, 200);
 		mystage.setScene(myscene);
 		mystage.show();
-		
+
 		joinButton.onMouseClickedProperty().set(mouseEvent -> {
 			try {
 				Invite invite = Main.peerCordClient.getInviteByUuid(inviteTextField.getText()).block();
-				
+
 				invite.useInvite().subscribe(
-	                    room -> {
+						room -> {
 							Platform.runLater(() -> {
 								errorMessage.setText("Room "+room.getName()+" successfully joined");
 								errorMessage.setStyle("-fx-text-fill: #40b840");
@@ -386,16 +386,16 @@ public class mainSceneController implements Initializable, ActionListener {
 								System.out.println("Joined " + room.getName() + " - " + room.getDescription());
 								refreshRooms();
 							});
-	                    },
-	                    throwable -> {
-	                        if (throwable instanceof ApiException ex) {
-	                            System.out.println("Failed to join - " + ex.getMessage());
-	                        } else {
-	                            throwable.printStackTrace();
-	                        }
-	                    }
-	            );
-				
+						},
+						throwable -> {
+							if (throwable instanceof ApiException ex) {
+								System.out.println("Failed to join - " + ex.getMessage());
+							} else {
+								throwable.printStackTrace();
+							}
+						}
+				);
+
 //				Main.peerCordClient.getInviteByUuid(inviteTextField.getText())
 //			    .subscribe(invite -> {
 //			        invite.useInvite();
@@ -405,16 +405,16 @@ public class mainSceneController implements Initializable, ActionListener {
 			} catch(Exception ex) {
 				System.out.println("did not join room");
 				errorMessage.setText("Room was not joined");
-            	errorMessage.setStyle("-fx-text-fill: #FF5733");
-		
+				errorMessage.setStyle("-fx-text-fill: #FF5733");
+
 				errorMessage.setVisible(true);
 			}
-			
-			
+
+
 		});
 	}
-	
-	
+
+
 	@FXML
     public void roomScrollPane () {
 //		try {
@@ -427,10 +427,10 @@ public class mainSceneController implements Initializable, ActionListener {
 //		
 		roomsVBox.setAlignment(Pos.TOP_CENTER);
     }
-	
-	 @FXML
-	 private Label roomName;
-	
+
+	@FXML
+	private Label roomName;
+
 	public void updateRoomScrollPane(List<Room> rooms) {
 		Platform.runLater(() -> {
 			roomsVBox.getChildren().clear();
@@ -448,11 +448,8 @@ public class mainSceneController implements Initializable, ActionListener {
 					try {
 						System.out.println("Unhighlight the past room");
 						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
-						System.out.println("displaying room label");
-						System.out.println(newRoom.getName());
-						roomName.setText(newRoom.getName());
 						roomName.setVisible(true);
-						
+
 					} catch (NullPointerException ignored) {}
 
 					box.setStyle("-fx-background-color:#60629d");
@@ -461,17 +458,24 @@ public class mainSceneController implements Initializable, ActionListener {
 
 					rooms.get(finalI).update().subscribe(
 							room -> {
-								testRoom = room;
-								testChannel = room.getChannel().block();
-								refresh();
-								roomSettingsButton.setVisible(true);
+								Platform.runLater(() -> {
+									testRoom = room;
+									testChannel = room.getChannel().block();
+									System.out.println("displaying room label");
+									refresh();
+									roomSettingsButton.setVisible(true);
+									System.out.println(room.getName());
+									roomName.setText(room.getName());
+								});
 							},
 							throwable -> {
-								if (throwable instanceof ApiException ex) {
-									chatTextArea.setText("\nProblem loading: " + ex.getMessage());
-								} else {
-									chatTextArea.setText("\nFailed to load: " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage());
-								}
+								Platform.runLater(() -> {
+									if (throwable instanceof ApiException ex) {
+										chatTextArea.setText("\nProblem loading: " + ex.getMessage());
+									} else {
+										chatTextArea.setText("\nFailed to load: " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage());
+									}
+								});
 							}
 					);
 				});
@@ -592,8 +596,13 @@ public class mainSceneController implements Initializable, ActionListener {
 	@Override
 	public void actionPerformed(java.awt.event.ActionEvent e) {
 		// use blocking here because it's in the timer thread and avoids duplicate jobs
-		getMostRecentMessage().block();
-		
+		try {
+			getMostRecentMessage().block();
+		} catch (Throwable t) {
+			System.out.println("problem happened while getting most recent message. This doesn't mean much unless it happens a lot");
+			System.out.println(t.getClass().getSimpleName() + " - " + t.getMessage());
+		}
+
 	}
-	
+
 }
