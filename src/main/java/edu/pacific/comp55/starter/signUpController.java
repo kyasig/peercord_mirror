@@ -222,13 +222,15 @@ public class signUpController {
                                 });
                             })
                             .doOnError(t -> {
-                                if (t instanceof ApiException e) {
-                                    System.out.println("Failed to log in: " + e.getMessage());
-                                    loginMessage.setText("Failed to log in: " + e.getMessage());
-                                    return;
-                                }
-                                System.out.println("Unexpected failure while logging in (check your Internet connection)");
-                                loginMessage.setText("Unexpected failure while logging in (check your Internet connection)");
+                                Platform.runLater(() -> {
+                                    if (t instanceof ApiException e) {
+                                        System.out.println("Failed to log in: " + e.getMessage());
+                                        loginMessage.setText("Failed to log in: " + e.getMessage());
+                                        return;
+                                    }
+                                    System.out.println("Unexpected failure while logging in (check your Internet connection)");
+                                    loginMessage.setText("Unexpected failure while logging in (check your Internet connection)");
+                                });
                             })
                             .block();
 
@@ -237,13 +239,15 @@ public class signUpController {
 
                 },
                 throwable -> {
-                    if (throwable instanceof ApiException) {
-                        System.out.println("Failure registering your account: " + throwable.getMessage());
-                        loginMessage.setText("Failure registering your account: " + throwable.getMessage());
-                        login.setVisible(true);
-                    } else {
-                        throwable.printStackTrace();
-                    }
+                    Platform.runLater(() -> {
+                        if (throwable instanceof ApiException) {
+                            System.out.println("Failure registering your account: " + throwable.getMessage());
+                            loginMessage.setText("Failure registering your account: " + throwable.getMessage());
+                            login.setVisible(true);
+                        } else {
+                            throwable.printStackTrace();
+                        }
+                    });
                 }
         );
     }
