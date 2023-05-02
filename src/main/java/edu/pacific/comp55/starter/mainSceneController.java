@@ -107,7 +107,7 @@ public class mainSceneController implements Initializable, ActionListener {
 		parentContainer.getChildren().add(root);
 		Timeline timeline = new Timeline();
 		KeyValue kv = new KeyValue (root.translateXProperty(), (scene.getWidth()/2) - 151, Interpolator.EASE_IN);
-		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
+		KeyFrame kf = new KeyFrame (Duration.seconds(0.15), kv);
 		timeline.getKeyFrames ().add (kf);
 		timeline.play();
 		return;

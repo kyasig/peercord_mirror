@@ -310,7 +310,7 @@ public class SettingSceneController implements Initializable {
 		StackPane parentContainer = (StackPane) scene.getFocusOwner().getParent().getParent();
 		parentContainer.translateXProperty().set(scene.getWidth()/2);
 		Timeline timeline = new Timeline();
-        KeyValue kv = new KeyValue(parentContainer.translateXProperty(), scene.getWidth() + 4206969, Interpolator.EASE_OUT);
+        KeyValue kv = new KeyValue(parentContainer.translateXProperty(), scene.getWidth() + 1000, Interpolator.EASE_OUT);
         KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
         timeline.getKeyFrames().add(kf);
         timeline.setOnFinished(event -> parentContainer.getChildren().remove(parentContainer));
