@@ -482,11 +482,6 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	}
 	
-	@FXML
-	public void promptRoomPassword(KeyEvent event) {
-		
-	}
-	
 	
 	
 	
