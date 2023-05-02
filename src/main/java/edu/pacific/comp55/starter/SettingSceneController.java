@@ -63,6 +63,9 @@ public class SettingSceneController implements Initializable {
     private Button logoutButton;
     
     @FXML
+    private TextField aboutMe;
+    
+    @FXML
     private Label userName;
 
     AccountEditSpec editSpec = new AccountEditSpec();
@@ -272,68 +275,40 @@ public class SettingSceneController implements Initializable {
     				);
     	}
     }
-    /*
+    
     @FXML
-    public  void saveSetting(ActionEvent event) {
-        // Perform actions on save button click
-    	
-    	String userName = nameField.getText();
-    	String email;
-       
-        email = emailField.getText();
-        System.out.println(email);
-        
-        String finalPassword = pwField.getText();
-    	
-        System.out.println("Adding to edit spec");
-        String edited = "";
-        
-        if(userName != null) {
-        	userEditSpec.editUsername(userName);
-        	edited += "username, ";
-        }
-        if(email != null) {
-        	editSpec.editEmail(email);
-        	edited += "email, ";
-        }
-        if(finalPassword != null) {
-        	editSpec.editPassword(finalPassword);
-        	edited += "password ";
-        }
-        
-        String editedText = edited + " are edited";
-
-        Main.peerCordClient.editUser(userEditSpec).then(Main.peerCordClient.editAccount(editSpec)).subscribe(
-        		user->{
-        			Platform.runLater(() -> {
-        				System.out.println("Account editted");
-            			saveLabel.setText(editedText);
-            			saveLabel.setVisible(true);
-                    });
-        		},
-        		throwable->{
-        			Platform.runLater(() -> {
-        				if(throwable instanceof ApiException e) {
-            				String error = e.getMessage();
-            				saveLabel.setText(error);
-            				saveLabel.setVisible(true);
-            			} else {
-            				throwable.printStackTrace();
-            			}
-                    });
-        		}
-        		);
-        
+    public void saveAboutme(ActionEvent event) {
+    	String bio = aboutMe.getText();
+    	System.out.println(bio);
+    	if(bio != null) {
+    		userEditSpec.editAbout(bio);
+    		Main.peerCordClient.editUser(userEditSpec).subscribe(
+    				user->{
+        				Platform.runLater(()->{	
+        					System.out.println("About me edited");
+                			saveLabel.setText("About me is edited");
+                			saveLabel.setVisible(true);
+        				});
+        				}, throwable ->{
+        					if(throwable instanceof ApiException e) {
+            					Platform.runLater(() -> {
+                				String error = e.getMessage();
+                				saveLabel.setText(error);
+                				saveLabel.setVisible(true);
+            					});
+                			} else {
+                				throwable.printStackTrace();
+                			}
+        				}
+    				);
+    	}
     }
-    */
     
     @FXML
 	public void settingClose(ActionEvent e) throws IOException {
-//		Parent root = FXMLLoader.load(getClass().getResource ("/settingScene.fxml"));
 		Scene scene = settingCloseButton.getScene();
 		StackPane parentContainer = (StackPane) scene.getFocusOwner().getParent().getParent();
 		parentContainer.translateXProperty().set(scene.getWidth()/2);
-//		parentContainer.getChildren().add(parentContainer);
 		Timeline timeline = new Timeline();
         KeyValue kv = new KeyValue(parentContainer.translateXProperty(), scene.getWidth() + 4206969, Interpolator.EASE_OUT);
         KeyFrame kf = new KeyFrame(Duration.seconds(1), kv);
