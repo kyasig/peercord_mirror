@@ -38,6 +38,7 @@ public class ClientCache {
 
     public void insertCache(User user) {
         usernameToUuidCache.put(user.getUsername(), user.getUuid());
+        uuidToUserCache.containsAndRemove(user.getUuid());
         uuidToUserCache.put(user.getUuid(), user);
     }
 
