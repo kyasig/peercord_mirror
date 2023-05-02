@@ -89,7 +89,8 @@ public class mainSceneController implements Initializable, ActionListener {
 	private ScrollPane roomScrollPane;
 	@FXML
 	private Button roomSettingsButton;
-
+    @FXML
+    private ScrollPane memberthing;
 	private LinkedList<Message> cachedMessages;
 
 	private peercordEncryption encrypter = new peercordEncryption();
