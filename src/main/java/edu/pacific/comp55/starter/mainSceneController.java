@@ -1,5 +1,5 @@
 package edu.pacific.comp55.starter;
-import java.awt.ScrollPane;
+import javafx.scene.control.ScrollPane;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.net.URL;
@@ -89,8 +89,10 @@ public class mainSceneController implements Initializable, ActionListener {
 	private ScrollPane roomScrollPane;
 	@FXML
 	private Button roomSettingsButton;
+
     @FXML
     private ScrollPane memberthing;
+
 	private LinkedList<Message> cachedMessages;
 
 	private peercordEncryption encrypter = new peercordEncryption();
