@@ -60,7 +60,7 @@ Third Use Case: user accepts invite to chat with a friend
 5. Bob sends Brian a message.
 
 ### Use Case Diagrams
-![](media/use_case.png)
+![](media/newusecase.png)
 
 # 3. How to build and use the project / play the game
 
