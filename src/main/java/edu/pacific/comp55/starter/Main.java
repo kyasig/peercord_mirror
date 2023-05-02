@@ -50,7 +50,7 @@ public class Main extends Application {
 
 	public static void main(String[] args) {
 		PeerCordConfig developmentConfig = PeerCordConfig.getDefault()
-                .setApiHostname("http://localhost:8081");
+                .setApiHostname("https://api.peercord.xyz");
 
 		// todo: storedData must be stored
         PeerCordStoredData defaultData = PeerCordStoredData
