@@ -2,7 +2,6 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollBar?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextArea?>
@@ -40,7 +39,6 @@
          <center>
           <AnchorPane fx:id="chat" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" style="-fx-background-color: #ffffff#e6effa;" BorderPane.alignment="CENTER">
                <children>
-                  <ScrollBar layoutX="848.0" layoutY="70.0" orientation="VERTICAL" prefHeight="446.0" prefWidth="15.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="72.0"  />
                   <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
                   <TextField fx:id="chatInputTxt" layoutY="665.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="948.0" promptText="Chattt" AnchorPane.bottomAnchor="20.33333333333337" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
                   <Button fx:id="sendMessButton" layoutX="995.6666666666667" layoutY="672.0" mnemonicParsing="false" onAction="#sendingMessage" prefHeight="28.0" prefWidth="54.0" text="Send" AnchorPane.bottomAnchor="25.33333333333337" AnchorPane.rightAnchor="23.0" />
@@ -55,8 +53,7 @@
                         <AnchorPane fx:id="anchorRoot" prefHeight="200.0" prefWidth="200.0" />
                      </children>
                 </AnchorPane>
-                  <VBox fx:id="VBoxPane" layoutX="689.0" layoutY="69.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="445.0" prefWidth="157.0"  AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="72.0"  />
-                  <TextArea fx:id="chatTextArea" layoutX="1.0" layoutY="72.0" prefHeight="569.0" prefWidth="948.0" AnchorPane.bottomAnchor="78.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="420.0" AnchorPane.topAnchor="72.0" />
+                  <TextArea fx:id="chatTextArea" layoutX="1.0" layoutY="72.0" prefHeight="575.0" prefWidth="972.0" AnchorPane.bottomAnchor="78.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="101.0" AnchorPane.topAnchor="72.0" />
                   <Label fx:id="roomName" layoutX="14.0" layoutY="24.0" text="Label" visible="false">
                      <font>
                         <Font size="26.0" />

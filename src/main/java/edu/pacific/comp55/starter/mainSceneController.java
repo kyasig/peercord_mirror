@@ -84,8 +84,6 @@ public class mainSceneController implements Initializable, ActionListener {
 	@FXML
 	private Button sendMessButton;
 	@FXML
-	private VBox VBoxPane;
-	@FXML
 	private VBox roomsVBox;
 	@FXML
 	private ScrollPane roomScrollPane;
@@ -216,24 +214,24 @@ public class mainSceneController implements Initializable, ActionListener {
 		}
 	}
 
-	public void showMess(String mes) {
-		StackPane layout = new StackPane();
-		chatTextArea.setEditable(false);
-		Text text = createText(mes);
-        Rectangle rec = enRect(text);
-		chatInputTxt.setText("");
-		layout.getChildren().addAll(
-                rec,
-                text
-        );
-		layout.setAlignment(Pos.CENTER_RIGHT);
-		VBoxPane.getChildren().add(layout);
-		Timeline timeline = new Timeline();
-		KeyValue kv = new KeyValue (layout.translateYProperty(), 10 , Interpolator.EASE_OUT);
-		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
-		timeline.getKeyFrames().add(kf);
-		timeline.play();
-	}
+//	public void showMess(String mes) {
+//		StackPane layout = new StackPane();
+//		chatTextArea.setEditable(false);
+//		Text text = createText(mes);
+//        Rectangle rec = enRect(text);
+//		chatInputTxt.setText("");
+//		layout.getChildren().addAll(
+//                rec,
+//                text
+//        );
+//		layout.setAlignment(Pos.CENTER_RIGHT);
+//		VBoxPane.getChildren().add(layout);
+//		Timeline timeline = new Timeline();
+//		KeyValue kv = new KeyValue (layout.translateYProperty(), 10 , Interpolator.EASE_OUT);
+//		KeyFrame kf = new KeyFrame (Duration.seconds(0.5), kv);
+//		timeline.getKeyFrames().add(kf);
+//		timeline.play();
+//	}
 
 	private Text createText(String string) {
         Text text = new Text(string);
@@ -281,8 +279,8 @@ public class mainSceneController implements Initializable, ActionListener {
 		if (testRoom == null) return;
 		String message = chatInputTxt.getText();
         //peercordEncryption encrypter = new peercordEncryption();
-		showMess(chatInputTxt.getText());
-		VBoxPane.setSpacing(2);
+		//showMess(chatInputTxt.getText());
+//		VBoxPane.setSpacing(2);
 		testChannel.sendMessage(encrypter.encrypt(message, Main.peerCordClient.getSelfUserUuid()), EncryptionType.AES.ordinal()).subscribe(messsage -> System.out.println("sent " + messsage.getTimestamp()),
                 throwable->throwable.printStackTrace());
         chatInputTxt.setText("");
