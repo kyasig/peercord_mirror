@@ -58,5 +58,6 @@
             </ProgressIndicator>
          </children>
       </Pane>
+      <Label fx:id="registerError" layoutX="359.0" layoutY="468.0" text="Error Registering" textFill="RED" visible="false" />
    </children>
 </AnchorPane>

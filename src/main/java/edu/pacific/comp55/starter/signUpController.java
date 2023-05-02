@@ -64,6 +64,9 @@ public class signUpController {
     private Pane login;
     
     @FXML
+    private Label registerError;
+    
+    @FXML
     private Label loginMessage;
     
     @FXML
@@ -242,8 +245,8 @@ public class signUpController {
                     Platform.runLater(() -> {
                         if (throwable instanceof ApiException) {
                             System.out.println("Failure registering your account: " + throwable.getMessage());
-                            loginMessage.setText("Failure registering your account: " + throwable.getMessage());
-                            login.setVisible(true);
+                            registerError.setText("Failure registering your account: " + throwable.getMessage());
+                            registerError.setVisible(true);
                         } else {
                             throwable.printStackTrace();
                         }
