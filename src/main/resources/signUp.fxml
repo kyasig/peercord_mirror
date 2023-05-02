@@ -6,18 +6,20 @@
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.effect.ColorAdjust?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.pacific.comp55.starter.signUpController">
    <children>
-      <Label layoutX="300.0" layoutY="76.0" prefHeight="111.0" prefWidth="486.0" text="PeerCord" textFill="#4e4a4abd">
+      <Label layoutX="292.0" layoutY="76.0" prefHeight="111.0" prefWidth="486.0" text="PeerCord" textFill="#4e4a4abd">
          <font>
             <Font name="Tahoma Bold" size="96.0" />
          </font>
       </Label>
-      <Label layoutX="422.0" layoutY="186.0" text="Sign Up">
+      <Label layoutX="442.0" layoutY="186.0" text="Sign Up">
          <font>
             <Font size="45.0" />
          </font>
@@ -59,5 +61,10 @@
          </children>
       </Pane>
       <Label fx:id="registerError" layoutX="359.0" layoutY="468.0" text="Error Registering" textFill="RED" visible="false" />
+      <ImageView fitHeight="98.0" fitWidth="150.0" layoutX="467.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@coolPeerCordLogo.png" />
+         </image>
+      </ImageView>
    </children>
 </AnchorPane>
