@@ -190,6 +190,7 @@ public class PeerCordClient {
                         req,
                         ApiRequestsV1.UserPostResponseContent.class)
                 .flatMap(i -> i.toUser(this))
+                .doOnNext(clientCache::insertCache)
                 .checkpoint();
     }
 
