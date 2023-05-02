@@ -24,7 +24,6 @@ import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -35,16 +34,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.RotateEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextBoundsType;
@@ -52,7 +47,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import reactor.core.publisher.Mono;
-import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 
 
 public class mainSceneController implements Initializable, ActionListener {
@@ -69,7 +63,6 @@ public class mainSceneController implements Initializable, ActionListener {
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
-	private boolean oldestMessageStamp;
 	private Instant oldestTime;
 
 	@FXML
@@ -199,16 +192,16 @@ public class mainSceneController implements Initializable, ActionListener {
 	}
 
 	public Mono<Void> getRecentMessagesOnStartup() {
-		oldestMessageStamp = true;
+		AtomicBoolean oldestMessageStamp = new AtomicBoolean(true);
 		//AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
 		return testChannel.getLatestMessages(20).collectList().doOnNext(list-> {
 			cachedMessages = new LinkedList<Message>(list);
 			List<Message> rev = new LinkedList<>(list);
 			Collections.reverse(rev);
 			for (Message message : rev) {
-				if(oldestMessageStamp) {
+				if(oldestMessageStamp.get()) {
 					oldestTime = message.getTimestamp();
-					oldestMessageStamp = false;
+					oldestMessageStamp.set(false);
 				}
 				String username = message.getAuthorAsUser().map(User::getUsername).block();
 				String timestamp = message.getTimestamp().toString();
@@ -222,13 +215,17 @@ public class mainSceneController implements Initializable, ActionListener {
 	}
 	@FXML
 	public Mono<Void> getOlderMessages() {
+		final boolean[] oldestMessageStamp = {true};
 		//AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
-		return testChannel.getMessagesAroundTimestamp(20, oldestTime, true).collectList().doOnNext(list -> {
-			cachedMessages = new LinkedList<Message>(list);
+		return testChannel.getMessagesAroundTimestamp(10, oldestTime, true).collectList().doOnNext(list -> {
 			cachedMessages.addAll(list);
 			List<Message> rev = new LinkedList<>(list);
 			Collections.reverse(rev);
 			for (Message message : rev) {
+				if(oldestMessageStamp[0]) {
+					oldestTime = message.getTimestamp();
+					oldestMessageStamp[0] = false;
+				}
 				String username = message.getAuthorAsUser().map(User::getUsername).block();
 				String timestamp = message.getTimestamp().toString();
 				String msgText = username + "  "+ timestamp + " : "  + decrypt(message, encrypter);
@@ -733,4 +730,7 @@ public class mainSceneController implements Initializable, ActionListener {
 
 	}
 
+	public void getOlderMessagesWrapper(ActionEvent actionEvent) {
+		getOlderMessages().subscribe();
+	}
 }
