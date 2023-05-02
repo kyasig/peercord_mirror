@@ -39,7 +39,7 @@
          <center>
           <AnchorPane fx:id="chat" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="870.0" style="-fx-background-color: #ffffff#e6effa;" BorderPane.alignment="CENTER">
                <children>
-                  <ScrollPane fx:id="memberthing" layoutY="72.0" maxHeight="1.7976931348623157E308" onRotationFinished="#roomScrollPane" prefHeight="575.0" prefWidth="217.0" AnchorPane.bottomAnchor="78.0" AnchorPane.rightAnchor="13.0" AnchorPane.topAnchor="72.0" />
+                  <ScrollPane fx:id="memberthing" layoutY="72.0" maxHeight="1.7976931348623157E308" prefHeight="575.0" prefWidth="217.0" AnchorPane.bottomAnchor="78.0" AnchorPane.rightAnchor="13.0" AnchorPane.topAnchor="72.0" />
                   <Separator layoutY="517.0" prefHeight="0.0" prefWidth="871.0" />
                   <TextField fx:id="chatInputTxt" layoutY="665.0" onAction="#sendingMessage" prefHeight="40.0" prefWidth="948.0" promptText="Chattt" AnchorPane.bottomAnchor="20.33333333333337" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
                   <Button fx:id="sendMessButton" layoutX="995.6666666666667" layoutY="672.0" mnemonicParsing="false" onAction="#sendingMessage" prefHeight="28.0" prefWidth="54.0" text="Send" AnchorPane.bottomAnchor="25.33333333333337" AnchorPane.rightAnchor="23.0" />
