@@ -4,6 +4,7 @@ import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.*;
 import javax.swing.Timer;
 import java.util.concurrent.atomic.AtomicReference;
@@ -70,6 +71,8 @@ public class mainSceneController implements Initializable, ActionListener {
 	private Stage stage;
 	private Scene scene;
 	private Parent root;
+	private boolean oldestMessageStamp;
+	private Instant oldestTime;
 
 	@FXML
     private AnchorPane anchorRoot;
@@ -182,9 +185,33 @@ public class mainSceneController implements Initializable, ActionListener {
 	}
 
 	public Mono<Void> getRecentMessagesOnStartup() {
+		oldestMessageStamp = true;
 		//AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
 		return testChannel.getLatestMessages(20).collectList().doOnNext(list-> {
 			cachedMessages = new LinkedList<Message>(list);
+			List<Message> rev = new LinkedList<>(list);
+			Collections.reverse(rev);
+			for (Message message : rev) {
+				if(oldestMessageStamp) {
+					oldestTime = message.getTimestamp();
+					oldestMessageStamp = false;
+				}
+				String username = message.getAuthorAsUser().map(User::getUsername).block();
+				String timestamp = message.getTimestamp().toString();
+				String msgText = username + "  "+ timestamp + " : "  + decrypt(message, encrypter);
+
+				chatTextArea.setText(msgText + "\n" + chatTextArea.getText());
+			}
+
+		}).then();
+
+	}
+	@FXML
+	public Mono<Void> getOlderMessages() {
+		//AtomicReference<Message> latestMessage = new AtomicReference<>(testChannel.getLatestMessages(1).blockLast());
+		return testChannel.getMessagesAroundTimestamp(20, oldestTime, true).collectList().doOnNext(list -> {
+			cachedMessages = new LinkedList<Message>(list);
+			cachedMessages.addAll(list);
 			List<Message> rev = new LinkedList<>(list);
 			Collections.reverse(rev);
 			for (Message message : rev) {
@@ -194,7 +221,6 @@ public class mainSceneController implements Initializable, ActionListener {
 
 				chatTextArea.setText(msgText + "\n" + chatTextArea.getText());
 			}
-
 		}).then();
 
 	}

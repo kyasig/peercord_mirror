@@ -60,6 +60,7 @@
                      </font>
                   </Label>
                   <Button fx:id="roomSettingsButton" layoutX="859.0" layoutY="27.0" mnemonicParsing="false" onAction="#roomSettingPopUp" text="Invite to Room" AnchorPane.rightAnchor="119.00000000000007" AnchorPane.topAnchor="27.0" />
+                  <Button fx:id="olderMessButton" layoutX="859.0" layoutY="82.0" mnemonicParsing="false" onAction="#getOlderMessages" prefHeight="26.0" prefWidth="106.0" text="Older message" />
                </children>
             </AnchorPane>
          </center>
