@@ -7,12 +7,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import javax.swing.Timer;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-import edu.pacific.comp55.peercord.http.api.application.PeerCordClient;
 import edu.pacific.comp55.peercord.http.api.application.peercordEncryption;
 import edu.pacific.comp55.peercord.http.api.data.EncryptionType;
-import edu.pacific.comp55.peercord.http.api.data.application.Account;
 import edu.pacific.comp55.peercord.http.api.data.application.Channel;
 import edu.pacific.comp55.peercord.http.api.data.application.Invite;
 import edu.pacific.comp55.peercord.http.api.data.application.Message;
@@ -93,8 +91,10 @@ public class mainSceneController implements Initializable, ActionListener {
 	@FXML
 	private Button roomSettingsButton;
 
-    @FXML
-    private ScrollPane memberthing;
+	@FXML
+	private ScrollPane memberthing;
+	@FXML
+	private VBox membersVbox;
 
 	private LinkedList<Message> cachedMessages;
 
@@ -529,6 +529,7 @@ public class mainSceneController implements Initializable, ActionListener {
 	
 	public void refresh() {
 		chatTextArea.clear();
+		refreshMembers();
 
 		final Stage mystage = new Stage();
 		mystage.initModality(Modality.APPLICATION_MODAL);
@@ -592,6 +593,95 @@ public class mainSceneController implements Initializable, ActionListener {
 			throw new RuntimeException(exe);
 		}
 		chatTextArea.clear();
+	}
+
+	public void refreshMembers() {
+
+		Platform.runLater(() -> {
+			membersVbox.getChildren().clear();
+
+
+			testRoom.getMembers()
+					.take(100)
+					.subscribe(
+							user -> {
+								Button box = new Button();
+								box.setPrefWidth(200);
+								box.setPrefHeight(40);
+								box.setText(user.getUsername());
+								box.setStyle("-fx-background-color:#8082ad");
+
+								box.setOnMouseClicked(mouseEvent -> {
+									final Stage dialog = new Stage();
+									dialog.initModality(Modality.APPLICATION_MODAL);
+									dialog.initOwner(stage);
+									VBox dialogVbox = new VBox(20);
+									ObservableList<Node> children = dialogVbox.getChildren();
+
+									children.add(new Label(user.getUsername()));
+									children.add(new Text("Joined: " + user.getTimestamp().toString()));
+									children.add(new Text("About: "));
+									children.add(new Text(user.getAbout()));
+									Scene dialogScene = new Scene(dialogVbox, 300, 200);
+									dialog.setScene(dialogScene);
+									dialog.show();
+								});
+
+								Platform.runLater(() -> membersVbox.getChildren().add(box));
+
+							}
+					);
+
+//			membersVbox.getChildren().add(0,box);
+
+//			for (int i = 0; i < rooms.size(); ++i) {
+//				Button box = new Button();
+//				box.setPrefWidth(127);
+//				box.setPrefHeight(94);
+//				Room newRoom = rooms.get(i);
+//				box.setText(newRoom.getName());
+//				box.setStyle("-fx-background-color:#8082ad");
+//				int finalI = i;
+//				roomUuidToSidebarButton.put(newRoom.getUuid(), box);
+//				box.onMouseClickedProperty().set(e -> {
+//					try {
+//						System.out.println("Unhighlight the past room");
+//						roomUuidToSidebarButton.get(testRoom.getUuid()).setStyle("-fx-background-color:#8082ad");
+//						roomName.setVisible(true);
+//
+//					} catch (NullPointerException ignored) {}
+//
+//					box.setStyle("-fx-background-color:#60629d");
+//					chatTextArea.clear();
+//					chatTextArea.setText("loading...");
+//
+//					rooms.get(finalI).update().subscribe(
+//							room -> {
+//								Platform.runLater(() -> {
+//									testRoom = room;
+//									testChannel = room.getChannel().block();
+//									System.out.println("displaying room label");
+//									refresh();
+//									roomSettingsButton.setVisible(true);
+//									System.out.println(room.getName());
+//									roomName.setText(room.getName());
+//								});
+//							},
+//							throwable -> {
+//								Platform.runLater(() -> {
+//									if (throwable instanceof ApiException ex) {
+//										chatTextArea.setText("\nProblem loading: " + ex.getMessage());
+//									} else {
+//										chatTextArea.setText("\nFailed to load: " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage());
+//									}
+//								});
+//							}
+//					);
+//				});
+
+//			}
+		});
+
 	}
 
 	public void refreshRooms() {
