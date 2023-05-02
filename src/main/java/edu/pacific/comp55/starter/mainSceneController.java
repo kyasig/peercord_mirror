@@ -601,27 +601,31 @@ public class mainSceneController implements Initializable, ActionListener {
 			testRoom.getMembers()
 					.take(100)
 					.subscribe(
-							user -> {
+							u -> {
 								Button box = new Button();
 								box.setPrefWidth(200);
 								box.setPrefHeight(40);
-								box.setText(user.getUsername());
+								box.setText(u.getUsername());
 								box.setStyle("-fx-background-color:#8082ad");
 
 								box.setOnMouseClicked(mouseEvent -> {
-									final Stage dialog = new Stage();
-									dialog.initModality(Modality.APPLICATION_MODAL);
-									dialog.initOwner(stage);
-									VBox dialogVbox = new VBox(20);
-									ObservableList<Node> children = dialogVbox.getChildren();
+									u.update().subscribe(user -> {
+										Platform.runLater(() -> {
+											final Stage dialog = new Stage();
+											dialog.initModality(Modality.APPLICATION_MODAL);
+											dialog.initOwner(stage);
+											VBox dialogVbox = new VBox(20);
+											ObservableList<Node> children = dialogVbox.getChildren();
 
-									children.add(new Label(user.getUsername()));
-									children.add(new Text("Joined: " + user.getTimestamp().toString()));
-									children.add(new Text("About: "));
-									children.add(new Text(user.getAbout()));
-									Scene dialogScene = new Scene(dialogVbox, 300, 200);
-									dialog.setScene(dialogScene);
-									dialog.show();
+											children.add(new Label(user.getUsername()));
+											children.add(new Text("Joined: " + user.getTimestamp().toString()));
+											children.add(new Text("About: "));
+											children.add(new Text(user.getAbout()));
+											Scene dialogScene = new Scene(dialogVbox, 300, 200);
+											dialog.setScene(dialogScene);
+											dialog.show();
+										});
+									});
 								});
 
 								Platform.runLater(() -> membersVbox.getChildren().add(box));
