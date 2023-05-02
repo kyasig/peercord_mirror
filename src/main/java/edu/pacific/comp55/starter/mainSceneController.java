@@ -115,6 +115,7 @@ public class mainSceneController implements Initializable, ActionListener {
 	}
 
 
+	private String members = "Room Members: ";
 	@FXML
     public void roomSettingPopUp(ActionEvent e) throws IOException {
         final Stage mystage = new Stage();
@@ -131,6 +132,16 @@ public class mainSceneController implements Initializable, ActionListener {
 
         Label roomOwner = new Label();
         roomOwner.setText("Room Owner: "+testRoom.getOwnerId());
+        
+        Label roomMembers = new Label();
+        ArrayList<String> members = new ArrayList<String>();
+        testRoom.getMembers().subscribe( User -> {
+//        	members = members + User.getUsername() + "   ";
+        	members.add(User.getUsername());
+        	String memberNames = String.join(", ", members);
+        	roomMembers.setText("Room Members: "+ memberNames);
+        });
+        roomSettings.getChildren().add(1, roomMembers);
 
 //        roomSettings.getChildren().addAll(roomOwner);
 
@@ -160,7 +171,7 @@ public class mainSceneController implements Initializable, ActionListener {
         });
 
 
-        Scene myscene = new Scene(roomSettings, 300, 200);
+        Scene myscene = new Scene(roomSettings, 400, 200);
         mystage.setScene(myscene);
         mystage.show();
     }
