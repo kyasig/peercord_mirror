@@ -39,6 +39,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.RotateEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -480,58 +481,80 @@ public class mainSceneController implements Initializable, ActionListener {
 		});
 
 	}
-
+	
+	@FXML
+	public void promptRoomPassword(KeyEvent event) {
+		
+	}
+	
+	
+	
+	
 	public void refresh() {
 		chatTextArea.clear();
 
 		final Stage mystage = new Stage();
 		mystage.initModality(Modality.APPLICATION_MODAL);
 		mystage.initOwner(stage);
+		
 		VBox passPop = new VBox(20);
 		passPop.setAlignment(Pos.CENTER);
 		passPop.getChildren().addAll(new Label("Enter Room Password"));
+		
 		TextField passTextField = new TextField();
 		passTextField.setPromptText("Enter Room Password");
 		passPop.getChildren().addAll(passTextField);
+		
 		Label errorText = new Label();
 		passPop.getChildren().addAll(errorText);
 		errorText.setVisible(false);
+		
 		Button Enter = new Button("enter");
 		Enter.setLayoutX(130.0);
 		passPop.getChildren().addAll(Enter);
+		
 		Scene myscene = new Scene(passPop, 300, 200);
 		mystage.setScene(myscene);
-//		mystage.show();
 
-		Scanner scanner = new Scanner(System.in);
 		try {
 			if (testRoom.getStoredPassword().isEmpty() || !testRoom.checkPassword(testRoom.getStoredPassword().get())) {
-				
-				System.out.println("Room password is either incorrect or not yet known, please enter the password to be able to send and receive messages in it.");
-
-				boolean isValid;
-				String passAttempt;
-				do {
-					passAttempt = scanner.nextLine();
-					isValid = testRoom.checkPassword(passAttempt);
-					if (!isValid) {
-						System.out.println("Password is incorrect");
+				mystage.show();
+				Enter.onMouseClickedProperty().set(mouseEvent -> {
+					boolean isValid = false;
+					String passAttempt;
+					passAttempt = passTextField.getText();
+					try {
+						isValid = testRoom.checkPassword(passAttempt);
+					} catch (Exception e) {
+						e.printStackTrace();
 					}
-				} while (!isValid);
-				System.out.println("Password is valid!");
-				Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
-				Main.peerCordClient.getData().save();
+					if (isValid) {
+						mystage.close();
+						System.out.println("Password is valid!");
+						// start message check timer after getting messages to avoid race condition
+						Main.peerCordClient.getData().getRoomUuidToPasswordMap().put(testRoom.getUuid(), passAttempt);
+						Main.peerCordClient.getData().save();
+						getRecentMessagesOnStartup()
+							.doFinally(ignored -> timer.start())
+							.subscribe();
+					} else {
+						System.out.println("Password is invalid");
+						errorText.setText("Room password is invalid. Try again.");
+						errorText.setStyle("-fx-text-fill: #FF5733");
+						errorText.setVisible(true);
+						return;
+					}
+				});
+			} else {
+				getRecentMessagesOnStartup()
+				.doFinally(ignored -> timer.start())
+				.subscribe();
 			}
-		}catch (Exception exe) {
+		} catch (Exception exe) {
 			System.out.println("Failed to hash password: " + exe.getMessage());
 			throw new RuntimeException(exe);
 		}
 		chatTextArea.clear();
-
-		// start message check timer after getting messages to avoid race condition
-		getRecentMessagesOnStartup()
-				.doFinally(ignored -> timer.start())
-				.subscribe();
 	}
 
 	public void refreshRooms() {
