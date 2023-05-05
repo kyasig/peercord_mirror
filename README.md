@@ -1,6 +1,7 @@
 
 # 1. An Overview of what your project is
 ## Customer Statement of Requirements
+![](media/login.png)
 Motivation: Our chat app aims to provide a user-friendly interface and efficient platform for communication between individuals and groups, with the added benefit of strong encryption to ensure the privacy and security of users’ conversations. With the growing trend of remote work, social distancing, and online learning, there is a greater need for reliable and accessible communication tools that can also protect users’ sensitive information. Our app seeks to address this need by offering a secure and streamlined messaging platform that can be accessed on multiple devices. Our app aims to provide the privacy benefits of solutions such as Matrix alongside the ease-of-use and the universal appeal of Discord. We aim to create an interface that is easy to use and is aesthetically pleasing in order to appeal to both the “normie” who just wants to chat with their online friends, as well as the more knowledgeable, “redpilled”, end user who seeks out features like encryption, and software made by more trustworthy developers (we are very trustworthy).
 
 Solutions: Our chat app solves these problems with strong encryption technology to protect users’ conversations from unauthorized access. Users can quickly create and join chat rooms, and send messages without the need to share personal information. The encryption technology ensures that all messages are scrambled in the transit and can only be unscrambled by authorized users with the proper decryption keys. This app is also designed to be user-friendly, with a clean and intuitive interface that can be easily navigated by users of all technical backgrounds. 
@@ -19,7 +20,7 @@ From our project proposal, we were not yet able to implement image support, emoj
   The goal for our team is to work together and create a functioning chat app with encryption that can satisfy all the features that we listed in the project proposal.
   The goal for the professor and TA is to see that we have successfully created an application in Java that is fully functional and meets the rubric requirements, as well as to see that we have gained some value from this experience.
 
-## Use Cases ** need 3 screenshots of implementation of app, and include screenshots in project file
+## Use Cases
 ### Casual Use-Case Descriptions (from the previous report, designated what is implemented and not) 
 1. **One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. Can be considered for future work. We were not able to implement image support or deleting messages.
 2. One user wants to start a new chat with a new friend.
@@ -160,11 +161,11 @@ On the login screen, spam click the PeerCord title text and you should get a dia
 We built our app's interface using JavaFX. Therefore, you need to download JavaFx. 
 1. Go to `https://gluonhq.com/products/javafx/` and download the JavaFX SDK for your OS.
 2. Depending on the IDE that you are using, you will need to go to `https://openjfx.io/openjfx-docs/` and see what other settings you have to configure.
-For example for running eclipse on MacOS, you will need to add the JavaFX library to your classpath as well as create a new launch configuration for the project adding 
+For example for running eclipse on MacOS, you will need to add the JavaFX library to your classpath as well as create a new launch configuration for the project adding the line below as a VM argument
 ```
 --module-path /path/to/javafx-sdk-20/lib --add-modules javafx.controls,javafx.fxml 
 ```
-as a VM argument. 
+
 
 ## Using our App
 To use our app:
@@ -176,27 +177,17 @@ To use our app:
 6. In the settings you can also do things like change your username, password, and about me section.
 
 
+## Class Diagrams
+### Client UML
 
-# 3. Class Diagram and Interface Specification - need brand new uml diagrams - one for client, one for server
-### Class Diagrams
-Client UML
-Server UML
+### Server UML
+
+### Sequence Diagram Reflecting Use-Case Diagram
+
 ### User Interface Design and Implementation
 
 
 
-# ****everything below is starter text that has to be deleted----------
-55starterfiles
-Starter Project for Comp 55
-
-You will use this project as your base.
-Make sure that you understand the two files provided here
-
-## UML Class Diagram for files provided
-![](media/55GroupProjectUML.jpg)
-
-## UML Sequence Diagram for files provided
-![](media/55GroupProjectSequenceDiagram.png)
 
 
 
