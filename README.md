@@ -158,7 +158,7 @@ If everything went according to plan, you should be able to launch DevelopmentSe
 On the login screen, spam click the PeerCord title text and you should get a dialogue that lets you change the API hostname. Change it to whatever your development server is hosted as (either hostname or IP address). Make sure to **not** have a '/' after the hostname
 
 ## Building the client
-We built our app's interface using JavaFX. Therefore, you need to download JavaFx. 
+We built our app's interface using JavaFX. Therefore, you need to download JavaFx in order to run it.
 1. Go to `https://gluonhq.com/products/javafx/` and download the JavaFX SDK for your OS.
 2. Depending on the IDE that you are using, you will need to go to `https://openjfx.io/openjfx-docs/` and see what other settings you have to configure.
 For example for running eclipse on MacOS, you will need to add the JavaFX library to your classpath as well as create a new launch configuration for the project adding the line below as a VM argument
@@ -177,18 +177,11 @@ To use our app:
 6. In the settings you can also do things like change your username, password, and about me section.
 
 
-## Class Diagrams
-### Client UML
-
+## Class Diagram and Interface Specification
 ### Server UML
 ![](media/server-final-uml.jpg)
 
-### Sequence Diagram Reflecting Use-Case Diagram
+### Client UML
 
-### User Interface Design and Implementation
-
-
-
-
-
+### Interaction Diagrams Reflecting Use-Case Diagram
 
