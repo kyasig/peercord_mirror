@@ -181,6 +181,7 @@ To use our app:
 ### Client UML
 
 ### Server UML
+![](media/server-final-uml.jpg)
 
 ### Sequence Diagram Reflecting Use-Case Diagram
 
