@@ -185,12 +185,12 @@ To use our app:
 (https://cdn.discordapp.com/attachments/1072619786581839893/1103879159240986644/server-final-uml.jpg)
 
 ### Client UML
-![](media/server-final-uml.jpg)
-![](media/server-final-uml.jpg)
+![](media/client1.jpeg)
+![](media/client2.jpeg)
 (https://cdn.discordapp.com/attachments/1072619786581839893/1102439478406156298/privatept1.jpg)
 (https://cdn.discordapp.com/attachments/1072619786581839893/1102439478775263292/privatept2.jpg)
 
 ### Interaction Diagrams Reflecting Use-Case Diagram
-![](media/server-final-uml.jpg)
+![](media/sequence.jpeg)
 (https://cdn.discordapp.com/attachments/1072619786581839893/1104189533764993105/sequence.jpg)
 
