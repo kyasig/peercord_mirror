@@ -1,4 +1,4 @@
------As specified by Final Github Documentation Template
+
 # 1. An Overview of what your project is
 ### Customer Statement of Requirements
 Motivation: Our chat app aims to provide a user-friendly interface and efficient platform for communication between individuals and groups, with the added benefit of strong encryption to ensure the privacy and security of users’ conversations. With the growing trend of remote work, social distancing, and online learning, there is a greater need for reliable and accessible communication tools that can also protect users’ sensitive information. Our app seeks to address this need by offering a secure and streamlined messaging platform that can be accessed on multiple devices. Our app aims to provide the privacy benefits of solutions such as Matrix alongside the ease-of-use and the universal appeal of Discord. We aim to create an interface that is easy to use and is aesthetically pleasing in order to appeal to both the “normie” who just wants to chat with their online friends, as well as the more knowledgeable, “redpilled”, end user who seeks out features like encryption, and software made by more trustworthy developers (we are very trustworthy).
@@ -21,56 +21,73 @@ From our project proposal, we were not yet able to implement image support, emoj
 
 ### Use Cases ** need 3 screenshots of implementation of app, and include screenshots in project file
 Casual Descriptions: 
-1. One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. We were not able to implement image support.
-2. One user wants to start a new chat with a new friend. 
+1. **One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. Can be considered for future work. We were not able to implement image support or deleting messages.
+2. One user wants to start a new chat with a new friend.
 3. **A user wants to add a friend. - Not implemented, can be considered for future work. We got rid of the friends option.
 4. One user opens up the app to check to see if he received any new messages. 
 5. A user wants to join a private room with multiple users. 
-6. A user wants to leave a room. - Will possibly be implemented
+6. **A user wants to leave a room. - Not implemented, can be considered for future work.
 7. A user wants to start a new room with multiple other users.
-8. A user wants to open the app and check the chat log of all the messages sent/changes done to one of the rooms that he is in. - Not implemented, can be considered for future work. 
+8. **A user wants to open the app and check the chat log of all the messages sent/changes done to one of the rooms that he is in. - Not implemented, can be considered for future work. 
 
 First Use Case: user wants to continue chatting with a friend
 1. A user named Brian opens up the application on his computer.
 2. He enters his username and password to log in.
 	2.1 He enters the incorrect username and/or password and gets a small error message. He must try again.
-3. He wants to talk to his friend Bill so from a menu of current chats, he chooses the one with his friend Bill.
-4. He inputs the password for his chatroom with Bill.
-	4.1 He inputs the wrong password and is not able to view his chatroom with Bill. He must try again.
-5. He opens the chat and sends Bill a message.
-6. He receives a message from Bill in response.
-7. After exchanging messages with Bill for a while, he is tired so he exits out of his chat with Bill and closes the app.
+3. His screen switches to the main screen.
+4. He wants to talk to his friend Bill so from a menu of current chats, he chooses the one with his friend Bill.
+5. He inputs the password for his chatroom with Bill.
+	5.1 He inputs the wrong password and is not able to view his chatroom with Bill. He must try again.
+6. He opens the chat and sends Bill a message.
+7. He receives a message from Bill in response.
+8. After exchanging messages with Bill for a while, he is tired so he exits out of his chat with Bill and closes the app.
 
 Second Use Case: user wants to start a new chat with friend
 1. A user named Brian opens up the application on his computer.
-2. He enters his username and password to log in.
+	1.1 If he has not recently logged in, he will enter his username and password to log in.
+	1.2 If he has recently logged in, opening the app will immediately load the menu screen and bypass the log in screen.
 3. He wants to start to create a new chatroom with his friend Bob.
 4. He clicks on the button to create a new chatroom. He enters a room name along with a password for that room. 
-5. This generates an invite link for the user will have to send to Bob through some third-party method.
+5. This generates an invite code for the user will have to send to Bob through some third-party platform.
 6. Brian sends a couple messages into their new chatroom.
 7. Bob accepts the invite and sends the Brian a message.
 
 Third Use Case: user accepts invite to chat with a friend
 1. Bob gets an email/text invite from his friend Brian to start chatting on peercord.
 2. Bob opens the peercord app. He signs up by entering a username, email, and password.
-	2.1 He gets an error message saying that either his username or email is already linked to an account, and he must enter a new one.
-	2.2 He gets an error message saying that his chosen password is not strong enough. He must enter a new one.
+	2.2 He gets an error message saying that either his username or email is already linked to an account, and he must enter a new one.
+	2.3 He gets an error message saying that his chosen password is too short. He must enter a new one.
+	2.3 He gets a message saying his password has been found in security breaches. He has the option to modify his password or keep it.
 3. Bob then clicks on the join room button and enters the invite link and password provided by Brian.
-4. A chatroom gets added to Bob's screen and he sees the messages that Brian sent.
-5. Bob sends Brian a message.
+	3.1 He inputs the code incorrectly and gets an error message, he must try again.
+4. The room pops on his menu of chat rooms on the left side of his screen.
+5. He clicks on the room, and puts in the room password that Brian sent to him with the invite code.
+	5.2 He inputs the wrong password, so although he is in the room, he cannot view the messages. He must try again. 
+5. The roomname and previous messages populates his screen.
+	5.1 Bob sees the list of users in the chatroom on the left side of the screen and clicks on one to see when they joined.
+6. Bob sends a message and chats with Brian and the other users he has invited to the room.
+7. Bob gets tired and closes the app.
+
+Fourth Use Case: a user wants to modify his account details
+1. Bob opens the peercord app.
+2. Bob logs into the app with his username and password.
+3. He clicks on the settings button on the upper right corner.
+4. He modifies his account.
+	4.1 He wants to modify his username so he inputs a new username and clicks save.
+	4.2 He wants to change his email associated with the account so he inputs a different email and clicks save.
+	4.3 He wants to change his account password so he inputs a new password and clicks save.
+	4.4 He wants to modify his about me section so he types up a fun description and clicks save. 
+5. He logs out and closes app.
+
 
 ### Use Case Diagrams
-![](media/newusecase.png)
+![](media/newnewusecase.png)
 
 # 3. How to build and use the project / play the game
 
 ## Building the development server
 
 You can either use the production server which will be up for a limited time at api.peercord.xyz (I just bought that domain as I'm typing this) or you can set up your own development server.
-
-### Building the development server
-
-todo
 
 ### Setting up a development environment
 
@@ -122,8 +139,24 @@ If everything went according to plan, you should be able to launch DevelopmentSe
 ### using the development server with the client
 On the login screen, spam click the PeerCord title text and you should get a dialogue that lets you change the API hostname. Change it to whatever your development server is hosted as (either hostname or IP address). Make sure to **not** have a '/' after the hostname
 
-## Building the client (todo)
--idk but stuff about downloading javafx and changing the classpath to support it, etc
+## Building the client
+We built our app's interface using JavaFX. Therefore, you need to download JavaFx. 
+1. Go to `https://gluonhq.com/products/javafx/` and download the JavaFX SDK for your OS.
+2. Depending on the IDE that you are using, you will need to go to `https://openjfx.io/openjfx-docs/` and see what other settings you have to configure.
+For example for running eclipse on MacOS, you will need to add the JavaFX library to your classpath as well as create a new launch configuration for the project adding 
+```
+--module-path /path/to/javafx-sdk-20/lib --add-modules javafx.controls,javafx.fxml 
+```
+as a VM argument. 
+
+## Using our App
+To use our app:
+1. Run the development server(unless the production server is still up, in that case you can skip this step.)
+2. Run Main.java
+3. Create an account
+4. To create a room, simply click "add room" on the bottom left corner and specify a room name and password. To invite people to your room, click on the "Invite to Room" button on the top right corner of the screen. A dialog box will pop up where you can generate an invite code. You must then copy the generated invite code and send that code along with the room password to someone through some third-party platform.
+5. To join an existing room, click "join room" on the bottom left corner and input an invite code that someone sent you. The room will pop up on the list of rooms on the left side. You can then click on that room, input the room password, and start chatting.
+6. In the settings you can also do things like change your username, password, and about me section.
 
 
 
