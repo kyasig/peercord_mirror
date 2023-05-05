@@ -143,7 +143,7 @@ NOTE: these security settings are really bad for production since it means every
 
 
 5. edit `config.json` to connect to your new database
-- databaseUrl should be something like: `jdbc:postgresql://<YOUR DATABASE IP/HOSTNAME HERE>/peercord_db`
+- databaseUrl should be something like: `jdbc:postgresql://<YOUR DATABASE IP ADDR/HOSTNAME HERE>/peercord_db`
 - databaseUser should be: `peercord`
 - databasePassword should be: (whatever you set as the password);
 
