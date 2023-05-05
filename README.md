@@ -1,6 +1,6 @@
 
 # 1. An Overview of what your project is
-### Customer Statement of Requirements
+## Customer Statement of Requirements
 Motivation: Our chat app aims to provide a user-friendly interface and efficient platform for communication between individuals and groups, with the added benefit of strong encryption to ensure the privacy and security of users’ conversations. With the growing trend of remote work, social distancing, and online learning, there is a greater need for reliable and accessible communication tools that can also protect users’ sensitive information. Our app seeks to address this need by offering a secure and streamlined messaging platform that can be accessed on multiple devices. Our app aims to provide the privacy benefits of solutions such as Matrix alongside the ease-of-use and the universal appeal of Discord. We aim to create an interface that is easy to use and is aesthetically pleasing in order to appeal to both the “normie” who just wants to chat with their online friends, as well as the more knowledgeable, “redpilled”, end user who seeks out features like encryption, and software made by more trustworthy developers (we are very trustworthy).
 
 Solutions: Our chat app solves these problems with strong encryption technology to protect users’ conversations from unauthorized access. Users can quickly create and join chat rooms, and send messages without the need to share personal information. The encryption technology ensures that all messages are scrambled in the transit and can only be unscrambled by authorized users with the proper decryption keys. This app is also designed to be user-friendly, with a clean and intuitive interface that can be easily navigated by users of all technical backgrounds. 
@@ -11,16 +11,16 @@ Privacy: The growing threat to online security and privacy creates a need for a 
 We were able to implement end-to-end encryption, replies, a nice interface, and multi-user messaging.
 From our project proposal, we were not yet able to implement image support, emojis, editing/deleting messages, and reactions.
 
-### Stakeholders
+## Stakeholders
   For our project, stakeholders would include anybody who has any kind of interest in the outcome of our project. This includes the professor and TA of the COMP 55 class as they will be interested in the final status of our app, how it aligns with the curriculum, and how much we have learned from the project. The students of the COMP 55 class are also stakeholders as they are potential users of the app and will be presented the app at the end of the semester. Members of our team, NullPointerException, are also stakeholders as we will be affected and graded by the outcome of our project. The University of the Pacific admin may also be considered stakeholders since we, as students, represent the University. Lastly, other potential users of our app are also stakeholders. This can range from people interested in chat app alternatives, people that feel unsafe sending messages online and are searching for encrypted messaging platforms, and many more.
   
-### Actors and Goals
+## Actors and Goals
   The actors are people who are involved in the development of our project. This includes all the members of our team, NullPointerException. It also includes the professor and TA of the COMP 55 class who will help give us feedback and guidance. Additionally, any other peers that aid us in developing our app will also be considered actors. The application itself may also be considered an actor.
   The goal for our team is to work together and create a functioning chat app with encryption that can satisfy all the features that we listed in the project proposal.
   The goal for the professor and TA is to see that we have successfully created an application in Java that is fully functional and meets the rubric requirements, as well as to see that we have gained some value from this experience.
 
-### Use Cases ** need 3 screenshots of implementation of app, and include screenshots in project file
-Casual Descriptions: 
+## Use Cases ** need 3 screenshots of implementation of app, and include screenshots in project file
+### Casual Use-Case Descriptions (from the previous report, designated what is implemented and not) 
 1. **One user wants to continue chatting with his friend. He can open the app, send and receive messages, delete a message that he sent, send images. - Not fully implemented, only partial. Can be considered for future work. We were not able to implement image support or deleting messages.
 2. One user wants to start a new chat with a new friend.
 3. **A user wants to add a friend. - Not implemented, can be considered for future work. We got rid of the friends option.
@@ -30,7 +30,8 @@ Casual Descriptions:
 7. A user wants to start a new room with multiple other users.
 8. **A user wants to open the app and check the chat log of all the messages sent/changes done to one of the rooms that he is in. - Not implemented, can be considered for future work. 
 
-First Use Case: user wants to continue chatting with a friend
+### First Use Case: user wants to continue chatting with a friend
+```
 1. A user named Brian opens up the application on his computer.
 2. He enters his username and password to log in.
 	2.1 He enters the incorrect username and/or password and gets a small error message. He must try again.
@@ -41,8 +42,11 @@ First Use Case: user wants to continue chatting with a friend
 6. He opens the chat and sends Bill a message.
 7. He receives a message from Bill in response.
 8. After exchanging messages with Bill for a while, he is tired so he exits out of his chat with Bill and closes the app.
+```
 
-Second Use Case: user wants to start a new chat with friend
+
+### Second Use Case: user wants to start a new chat with friend
+```
 1. A user named Brian opens up the application on his computer.
 	1.1 If he has not recently logged in, he will enter his username and password to log in.
 	1.2 If he has recently logged in, opening the app will immediately load the menu screen and bypass the log in screen.
@@ -51,8 +55,12 @@ Second Use Case: user wants to start a new chat with friend
 5. This generates an invite code for the user will have to send to Bob through some third-party platform.
 6. Brian sends a couple messages into their new chatroom.
 7. Bob accepts the invite and sends the Brian a message.
+```
+![](media/invite_user.png)
 
-Third Use Case: user accepts invite to chat with a friend
+
+### Third Use Case: user accepts invite to chat with a friend
+```
 1. Bob gets an email/text invite from his friend Brian to start chatting on peercord.
 2. Bob opens the peercord app. He signs up by entering a username, email, and password.
 	2.2 He gets an error message saying that either his username or email is already linked to an account, and he must enter a new one.
@@ -67,8 +75,12 @@ Third Use Case: user accepts invite to chat with a friend
 	5.1 Bob sees the list of users in the chatroom on the left side of the screen and clicks on one to see when they joined.
 6. Bob sends a message and chats with Brian and the other users he has invited to the room.
 7. Bob gets tired and closes the app.
+```
+![](media/signup.png)
 
-Fourth Use Case: a user wants to modify his account details
+
+### Fourth Use Case: a user wants to modify his account details
+```
 1. Bob opens the peercord app.
 2. Bob logs into the app with his username and password.
 3. He clicks on the settings button on the upper right corner.
@@ -78,10 +90,15 @@ Fourth Use Case: a user wants to modify his account details
 	4.3 He wants to change his account password so he inputs a new password and clicks save.
 	4.4 He wants to modify his about me section so he types up a fun description and clicks save. 
 5. He logs out and closes app.
+```
+![](media/modify_account.png)
 
 
-### Use Case Diagrams
+### Use Case Diagram
 ![](media/newnewusecase.png)
+
+
+
 
 # 3. How to build and use the project / play the game
 
