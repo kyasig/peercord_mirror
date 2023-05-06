@@ -187,8 +187,7 @@ To use our app:
 ### Client UML
 ![](media/client1.jpeg)
 ![](media/client2.jpeg)
-(https://cdn.discordapp.com/attachments/1072619786581839893/1102439478406156298/privatept1.jpg)
-(https://cdn.discordapp.com/attachments/1072619786581839893/1102439478775263292/privatept2.jpg)
+(https://cdn.discordapp.com/attachments/1072619786581839893/1104203297872687124/client-uml.jpg)
 
 ### Interaction Diagrams Reflecting Use-Case Diagram
 ![](media/sequence.jpeg)
