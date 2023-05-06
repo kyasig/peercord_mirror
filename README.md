@@ -185,8 +185,7 @@ To use our app:
 (https://cdn.discordapp.com/attachments/1072619786581839893/1103879159240986644/server-final-uml.jpg)
 
 ### Client UML
-![](media/client1.jpeg)
-![](media/client2.jpeg)
+![](media/client-uml.jpg)
 (https://cdn.discordapp.com/attachments/1072619786581839893/1104203297872687124/client-uml.jpg)
 
 ### Interaction Diagrams Reflecting Use-Case Diagram
