@@ -181,8 +181,8 @@ To use our app:
 *These are really big and hard to read so we included links which are probably better to use.
 
 ### Server UML
-![](media/server-final-uml.jpg)
-(https://cdn.discordapp.com/attachments/1072619786581839893/1103879159240986644/server-final-uml.jpg)
+![](media/server-final-uml2-clean.jpg)
+(https://cdn.discordapp.com/attachments/1072619786581839893/1104255388569845770/server-final-uml2.jpg)
 
 ### Client UML
 ![](media/clientuml.jpeg)
